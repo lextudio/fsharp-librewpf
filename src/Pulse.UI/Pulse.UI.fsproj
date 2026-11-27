@@ -1,0 +1,23 @@
+<Project Sdk="LibreWPF.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <UseWPF>true</UseWPF>
+    <ProGpuWpfUseWpfMarkup>false</ProGpuWpfUseWpfMarkup>
+    <ImportFrameworkWinFXTargets>true</ImportFrameworkWinFXTargets>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Pulse.Metrics/Pulse.Metrics.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Palette.fs" />
+    <Compile Include="ObservableObject.fs" />
+    <Compile Include="DashboardVm.fs" />
+    <Compile Include="PulseLine.fs" />
+    <Compile Include="RadialGauge.fs" />
+    <Compile Include="SiliconDie.fs" />
+    <Compile Include="MemoryStrata.fs" />
+  </ItemGroup>
+</Project>

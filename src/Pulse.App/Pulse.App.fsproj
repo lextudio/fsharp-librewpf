@@ -1,0 +1,39 @@
+<Project Sdk="LibreWPF.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseLibreWpfXamlSourceGenerator>true</UseLibreWpfXamlSourceGenerator>
+    <ProGpuWpfUseWpfMarkup>false</ProGpuWpfUseWpfMarkup>
+    <ImportFrameworkWinFXTargets>true</ImportFrameworkWinFXTargets>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- AOT is a publish-time choice:
+         dotnet publish src/Pulse.App -c Release -r osx-arm64 -p:PublishAot=true -->
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+  <!-- Opt in with -p:UseDevFlow=true: the LibreWPF DevFlow agent (UI tree,
+       screenshots, automation over HTTP) from lextudio GitHub Packages. Start
+       it at run time with PULSE_DEVFLOW=<port>. -->
+  <PropertyGroup Condition="'$(UseDevFlow)' == 'true'">
+    <DefineConstants>$(DefineConstants);PULSE_DEVFLOW</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseDevFlow)' == 'true'">
+    <PackageReference Include="LeXtudio.DevFlow.Agent.LibreWpf" Version="$(DevFlowVersion)" />
+  </ItemGroup>
+  <PropertyGroup>
+    <DevFlowVersion Condition="'$(DevFlowVersion)' == ''">0.3.2-preview.13</DevFlowVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Pulse.UI/Pulse.UI.fsproj" />
+    <ProjectReference Include="../Pulse.Metrics/Pulse.Metrics.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="DashboardController.fs" />
+    <Compile Include="MacWindowCapture.fs" />
+    <Compile Include="Capture.fs" />
+    <Compile Include="SelfCheck.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

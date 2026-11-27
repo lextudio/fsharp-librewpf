@@ -1,0 +1,15 @@
+bin/
+obj/
+artifacts/
+packages/
+local.props
+local.targets
+*.user
+*.suo
+.DS_Store
+.vs/
+.idea/
+*.binlog
+*.log
+screenshots/*.png
+!docs/screenshots/
