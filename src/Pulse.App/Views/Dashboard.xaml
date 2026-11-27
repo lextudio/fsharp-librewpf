@@ -48,6 +48,11 @@
                      FontSize="11"
                      Foreground="{StaticResource PulseAccent}" />
         </Border>
+        <TextBlock Text="{Binding PauseText}"
+                   Margin="0,0,12,0"
+                   FontFamily="Menlo"
+                   FontSize="11"
+                   Foreground="{StaticResource PulseDim}" />
         <TextBlock x:Name="FpsValue"
                    Text="{Binding FpsText}"
                    FontFamily="Menlo"
@@ -106,7 +111,7 @@
             <RowDefinition Height="*" />
           </Grid.RowDefinitions>
           <TextBlock Grid.Row="0" Text="CPU HISTORY" FontSize="11" Foreground="{StaticResource PulseDim}" />
-          <ui:PulseLine x:Name="Trace" Grid.Row="1" Height="220" Margin="0,12,0,0" />
+          <ui:PulseLine x:Name="Trace" Grid.Row="1" Height="220" Margin="0,12,0,0" Unit="%" Decimals="0" />
         </Grid>
       </Border>
 
@@ -175,6 +180,8 @@
                         Height="120"
                         Maximum="34"
                         Threshold="16.7"
+                        Unit=" ms"
+                        Decimals="1"
                         Margin="0,10,0,0" />
           <TextBlock x:Name="FrameValue"
                      Grid.Row="2"

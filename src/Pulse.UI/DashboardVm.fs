@@ -22,6 +22,7 @@ type DashboardVm() =
     let mutable startupText = "startup —"
     let mutable networkText = "network —"
     let mutable storageText = "storage —"
+    let mutable pauseText = "LIVE"
 
     member this.CpuText
         with get () = cpuText
@@ -113,6 +114,13 @@ type DashboardVm() =
             if not (String.Equals(storageText, value, StringComparison.Ordinal)) then
                 storageText <- value
                 this.OnPropertyChanged "StorageText"
+
+    member this.PauseText
+        with get () = pauseText
+        and set value =
+            if not (String.Equals(pauseText, value, StringComparison.Ordinal)) then
+                pauseText <- value
+                this.OnPropertyChanged "PauseText"
 
     member this.Apply(snapshot: Snapshot) =
         let memory = snapshot.Memory

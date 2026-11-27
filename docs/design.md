@@ -471,9 +471,11 @@ section requires.
 
 ### M3 — charts and motion
 
-- `AreaChart`, `RadialGauge`, `SiliconDie`, `MemoryStrata`, `FrameGraph`.
-- Continuous scrolling, hover crosshair, freeze.
-- Frame and draw-time instrumentation.
+- [x] `PulseLine`, `RadialGauge`, `SiliconDie`, `MemoryStrata`, `FrameGraph`.
+- [x] Continuous one-second scroll offset, hover crosshair/readout, Space
+      pause/resume.
+- [ ] Draw-time instrumentation beyond frame intervals and allocations.
+- [ ] Freeze-on-click and view switching (Vitals/Silicon/Proof).
 
 ### M4 — proof
 

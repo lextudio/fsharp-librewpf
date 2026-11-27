@@ -6,6 +6,7 @@ open System.Globalization
 open System.Runtime.CompilerServices
 open System.Runtime.InteropServices
 open System.Windows
+open System.Windows.Input
 open System.Windows.Media
 open System.Windows.Media.Animation
 open Pulse.Metrics
@@ -22,9 +23,12 @@ type DashboardController(window: Dashboard) =
     let frameHistory = ResizeArray<float>()
     let startup = Stopwatch.StartNew()
     let mutable frames = 0
+    let mutable renderTicks = 0
     let mutable dropped = 0
     let mutable firstFrame = true
     let mutable frameElapsed = 0.0
+    let mutable scroll = 0.0
+    let mutable paused = false
     let mutable lastFrame = Stopwatch.GetTimestamp()
     let trace = Environment.GetEnvironmentVariable "PULSE_TRACE" = "1"
     let mutable samples = 0
@@ -77,51 +81,86 @@ type DashboardController(window: Dashboard) =
             if trace then
                 Console.WriteLine("sample failed: " + ex.ToString())
 
+    let breathe =
+        let animation = DoubleAnimation(0.72, 1.0, Duration(TimeSpan.FromSeconds 1.4))
+        animation.AutoReverse <- true
+        animation.RepeatBehavior <- RepeatBehavior.Forever
+        animation
+
     let onRender =
         EventHandler(fun _ _ ->
             let now = Stopwatch.GetTimestamp()
             let elapsed = float (now - lastFrame) / float Stopwatch.Frequency
             lastFrame <- now
-            frames <- frames + 1
-            frameElapsed <- frameElapsed + elapsed
 
-            if firstFrame then
-                firstFrame <- false
-                vm.StartupText <- String.Format(CultureInfo.InvariantCulture, "startup {0:F0} ms", startup.Elapsed.TotalMilliseconds)
+            if paused then
+                ()
+            else
+              renderTicks <- renderTicks + 1
+              frames <- frames + 1
+              frameElapsed <- frameElapsed + elapsed
+              scroll <- scroll + elapsed
 
-            let elapsedMs = elapsed * 1000.0
-            if elapsedMs > 25.0 then
-                dropped <- dropped + 1
+              if firstFrame then
+                  firstFrame <- false
+                  vm.StartupText <- String.Format(CultureInfo.InvariantCulture, "startup {0:F0} ms", startup.Elapsed.TotalMilliseconds)
 
-            frameHistory.Add elapsedMs
+              let elapsedMs = elapsed * 1000.0
+              if elapsedMs > 25.0 then
+                  dropped <- dropped + 1
 
-            while frameHistory.Count > 120 do
-                frameHistory.RemoveAt 0
+              frameHistory.Add elapsedMs
 
-            window.FrameGraph.SetValues(frameHistory.ToArray())
+              while frameHistory.Count > 120 do
+                  frameHistory.RemoveAt 0
 
-            if frameElapsed >= 1.0 then
-                sample ()
+              window.FrameGraph.SetValues(frameHistory.ToArray())
 
-                let sorted = frameHistory |> Seq.sort |> Seq.toArray
+              if frameElapsed >= 1.0 then
+                  sample ()
+                  scroll <- 0.0
 
-                let percentile p =
-                    if sorted.Length = 0 then 0.0
-                    else sorted[int (Math.Round(p * float (sorted.Length - 1)))]
+                  let sorted = frameHistory |> Seq.sort |> Seq.toArray
 
-                vm.FpsText <- String.Format(CultureInfo.InvariantCulture, "{0:F1} fps", float frames / frameElapsed)
-                vm.FrameText <-
-                    String.Format(
-                        CultureInfo.InvariantCulture,
-                        "p50 {0:F1}  p95 {1:F1}  p99 {2:F1} ms  ·  {3} dropped",
-                        percentile 0.50,
-                        percentile 0.95,
-                        percentile 0.99,
-                        dropped
-                    )
+                  let percentile p =
+                      if sorted.Length = 0 then 0.0
+                      else sorted[int (Math.Round(p * float (sorted.Length - 1)))]
 
-                frames <- 0
-                frameElapsed <- 0.0)
+                  vm.FpsText <- String.Format(CultureInfo.InvariantCulture, "{0:F1} fps", float frames / frameElapsed)
+                  vm.FrameText <-
+                      String.Format(
+                          CultureInfo.InvariantCulture,
+                          "p50 {0:F1}  p95 {1:F1}  p99 {2:F1} ms  ·  {3} dropped",
+                          percentile 0.50,
+                          percentile 0.95,
+                          percentile 0.99,
+                          dropped
+                      )
+
+                  frames <- 0
+                  frameElapsed <- 0.0
+
+              window.Trace.Scroll <- scroll)
+    let togglePause () =
+        paused <- not paused
+        vm.PauseText <- if paused then "PAUSED" else "LIVE"
+        lastFrame <- Stopwatch.GetTimestamp()
+
+        if paused then
+            window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, null)
+        else
+            window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, breathe)
+
+    let handleKey (key: Key) (isRepeat: bool) =
+        if key = Key.Space && not isRepeat then
+            togglePause ()
+            true
+        else
+            false
+
+    let onKey (e: KeyEventArgs) =
+        if handleKey e.Key e.IsRepeat then
+            e.Handled <- true
 
     do
         window.DataContext <- vm
@@ -138,14 +177,10 @@ type DashboardController(window: Dashboard) =
         // A continuous animation keeps the portable compositor presenting
         // frames while the dashboard is idle. Without it the first frame can
         // remain on screen after the text/chart invalidations.
-        let breathe =
-            DoubleAnimation(0.72, 1.0, Duration(TimeSpan.FromSeconds 1.4))
-
-        breathe.AutoReverse <- true
-        breathe.RepeatBehavior <- RepeatBehavior.Forever
         window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, breathe)
 
         CompositionTarget.Rendering.AddHandler onRender
+        window.KeyDown.Add onKey
 
         window.Closed.Add(fun _ ->
             CompositionTarget.Rendering.RemoveHandler onRender)
@@ -154,3 +189,10 @@ type DashboardController(window: Dashboard) =
 
     member _.Vm = vm
     member _.LastSnapshot = lastSnapshot
+    member _.Paused = paused
+    member _.SampleCount = samples
+    member _.RenderTicks = renderTicks
+    member _.FrameCount = frameHistory.Count
+    member _.Scroll = scroll
+    member _.TogglePause() = togglePause ()
+    member _.HandleKey(key: Key, isRepeat: bool) = handleKey key isRepeat

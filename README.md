@@ -24,8 +24,9 @@ regress, `Pulse check` should say so.
 > Status: **M0 core proven, M1 Vitals + theme, M2 sensors**. The F# app builds,
 > publishes with NativeAOT on macOS arm64, and `Pulse check` passes in both
 > builds. The Vitals layout, CPU gauge, silicon die, memory bar, CPU history,
-> frame panel, network, root-volume storage, and the F#-compiled Aero2
-> micro-theme are in place. Local iteration uses `artifacts/local-feed`; the
+> frame panel, network, root-volume storage, continuous chart scrolling,
+> hover readouts, pause-on-Space, and the F#-compiled Aero2 micro-theme are in
+> place. Local iteration uses `artifacts/local-feed`; the
 > published closure still predates the F# target fixes. See
 > [`docs/design.md`](docs/design.md) and
 > [`docs/fsharp-xsg-notes.md`](docs/fsharp-xsg-notes.md).

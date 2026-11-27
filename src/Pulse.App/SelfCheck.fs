@@ -6,6 +6,7 @@ open System.Runtime.CompilerServices
 open System.Windows
 open System.Windows.Controls
 open System.Windows.Data
+open System.Windows.Input
 open System.Windows.Media
 open System.Windows.Threading
 open Pulse.App.Views
@@ -93,6 +94,43 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
 
             check "capture missing-window fail path" missingWindowFailed
 
+            let beforeRepeat = controller.Paused
+            controller.HandleKey(Key.Space, true) |> ignore
+            check "space repeat ignored" (controller.Paused = beforeRepeat)
+
+            match PresentationSource.FromVisual window with
+            | null -> check "space routes to window" false
+            | source ->
+                let args = KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Space)
+                args.RoutedEvent <- Keyboard.KeyDownEvent
+                window.RaiseEvent args
+                check "space routes to window" (controller.Paused <> beforeRepeat)
+
+                if controller.Paused <> beforeRepeat then
+                    controller.TogglePause()
+
+            let beforePause = controller.Vm.PauseText
+            let samplesAtPause = controller.SampleCount
+            let renderTicksAtPause = controller.RenderTicks
+            let scrollAtPause = controller.Scroll
+            controller.TogglePause()
+            check "pause toggles" (controller.Vm.PauseText <> beforePause)
+            check "pause freezes state" controller.Paused
+
+            let pauseProbe =
+                DispatcherTimer(Interval = TimeSpan.FromMilliseconds 250.0)
+
+            pauseProbe.Tick.Add(fun _ ->
+                pauseProbe.Stop()
+                check "pause freezes samples" (controller.SampleCount = samplesAtPause)
+                check "pause freezes scroll" (Math.Abs(controller.Scroll - scrollAtPause) < 1e-9)
+                check "pause freezes frame history" (controller.RenderTicks = renderTicksAtPause)
+                controller.TogglePause()
+                check "pause resumes" (controller.Vm.PauseText = beforePause)
+                finish ())
+
+            pauseProbe.Start()
+
             Console.WriteLine(
                 String.Format(
                     CultureInfo.InvariantCulture,
@@ -125,8 +163,6 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
                     RuntimeFeature.IsDynamicCodeCompiled
                 )
             )
-
-            finish ()
 
     watchdog.Tick.Add(fun _ ->
         watchdog.Stop()
