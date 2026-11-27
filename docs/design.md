@@ -440,7 +440,7 @@ screenshot both HTTP 200). See [`devflow.md`](devflow.md).
 - [x] M1 Vitals shell: CPU gauge, silicon die, memory strata, CPU history,
       frame panel, runtime badge, responsive grid.
 - [ ] Micro-theme registered as Aero2 (waiting for the next SDK publish).
-- [ ] Network and storage sensors (M2).
+- [x] Network and root-volume storage sensors (M2).
 
 Acceptance: the AOT binary starts, renders the chart at 60 Hz, passes `check`,
 and does not need BAML or a JIT.

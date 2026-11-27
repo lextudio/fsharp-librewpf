@@ -21,6 +21,7 @@ type DashboardVm() =
     let mutable coreText = "— cores"
     let mutable startupText = "startup —"
     let mutable networkText = "network —"
+    let mutable storageText = "storage —"
 
     member this.CpuText
         with get () = cpuText
@@ -106,6 +107,13 @@ type DashboardVm() =
                 networkText <- value
                 this.OnPropertyChanged "NetworkText"
 
+    member this.StorageText
+        with get () = storageText
+        and set value =
+            if not (String.Equals(storageText, value, StringComparison.Ordinal)) then
+                storageText <- value
+                this.OnPropertyChanged "StorageText"
+
     member this.Apply(snapshot: Snapshot) =
         let memory = snapshot.Memory
         let used = max 0L<B> (memory.TotalBytes - memory.FreeBytes - memory.InactiveBytes)
@@ -130,6 +138,20 @@ type DashboardVm() =
                 )
             else
                 String.Format(CultureInfo.InvariantCulture, "{0} cores", snapshot.Cpu.PerCore.Length)
+        this.NetworkText <-
+            String.Format(
+                CultureInfo.InvariantCulture,
+                "↓ {0}   ↑ {1}",
+                Format.rate snapshot.Network.ReceiveBytesPerSecond,
+                Format.rate snapshot.Network.TransmitBytesPerSecond
+            )
+        this.StorageText <-
+            String.Format(
+                CultureInfo.InvariantCulture,
+                "storage {0} free / {1}",
+                Format.bytes snapshot.Storage.FreeBytes,
+                Format.bytes snapshot.Storage.TotalBytes
+            )
         this.StatusText <-
             String.Format(
                 CultureInfo.InvariantCulture,

@@ -210,6 +210,11 @@
                      FontFamily="Menlo"
                      FontSize="10"
                      Foreground="{StaticResource PulseDim}" />
+          <TextBlock Text="{Binding StorageText}"
+                     Margin="0,6,0,0"
+                     FontFamily="Menlo"
+                     FontSize="10"
+                     Foreground="{StaticResource PulseDim}" />
         </StackPanel>
       </Border>
     </Grid>

@@ -9,6 +9,7 @@ open System.Windows.Data
 open System.Windows.Media
 open System.Windows.Threading
 open Pulse.App.Views
+open Pulse.Metrics
 
 /// The M0 acceptance check. It runs after the dispatcher has presented the
 /// first frames, then asserts the pieces the F# XSG/AOT path must keep
@@ -67,6 +68,16 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
 
             check "cpu text updated" (controller.Vm.CpuText <> "—")
             check "memory text updated" (controller.Vm.MemoryText <> "—")
+            check "network text updated" (controller.Vm.NetworkText <> "network —")
+            check "storage text updated" (controller.Vm.StorageText <> "storage —")
+
+            match controller.LastSnapshot with
+            | Some snapshot ->
+                check "network counters read" (snapshot.Network.InterfaceCount > 0)
+                check "storage capacity read" (snapshot.Storage.TotalBytes > 0L<B>)
+            | None ->
+                check "network counters read" false
+                check "storage capacity read" false
             check "cpu binding applied" (String.Equals(window.CpuValue.Text, controller.Vm.CpuText, StringComparison.Ordinal))
             check "memory binding applied" (String.Equals(window.MemoryValue.Text, controller.Vm.MemoryText, StringComparison.Ordinal))
             check "status binding applied" (String.Equals(window.StatusValue.Text, controller.Vm.StatusText, StringComparison.Ordinal))

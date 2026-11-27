@@ -28,6 +28,7 @@ type DashboardController(window: Dashboard) =
     let mutable lastFrame = Stopwatch.GetTimestamp()
     let trace = Environment.GetEnvironmentVariable "PULSE_TRACE" = "1"
     let mutable samples = 0
+    let mutable lastSnapshot : Snapshot option = None
 
     let renderer =
         match AppContext.GetData "LibreWPF.RequestedRendererMode" with
@@ -40,6 +41,7 @@ type DashboardController(window: Dashboard) =
         try
             samples <- samples + 1
             let snapshot = reader.Read()
+            lastSnapshot <- Some snapshot
             vm.Apply snapshot
 
             if history.Count = 0 then
@@ -151,3 +153,4 @@ type DashboardController(window: Dashboard) =
         sample ()
 
     member _.Vm = vm
+    member _.LastSnapshot = lastSnapshot

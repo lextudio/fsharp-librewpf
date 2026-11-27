@@ -3,7 +3,9 @@
 namespace Pulse.Metrics
 
 open System
+open System.Collections.Generic
 open System.Diagnostics
+open System.IO
 open System.Runtime.InteropServices
 open Microsoft.FSharp.NativeInterop
 
@@ -34,6 +36,12 @@ module private Native =
 
     [<DllImport(System, CallingConvention = CallingConvention.Cdecl)>]
     extern int getloadavg(double[] loadavg, int nelem)
+
+    [<DllImport(System, CallingConvention = CallingConvention.Cdecl)>]
+    extern int getifaddrs(nativeint& ifap)
+
+    [<DllImport(System, CallingConvention = CallingConvention.Cdecl)>]
+    extern void freeifaddrs(nativeint ifa)
 
     let private readSysctl (name: string) (size: int) (read: nativeint -> 'a) : 'a option =
         let buffer = Marshal.AllocHGlobal(size)
@@ -169,10 +177,89 @@ type MemorySampler() =
         finally
             Marshal.FreeHGlobal buffer
 
+/// Sums the 32-bit if_data byte counters of non-loopback AF_LINK interfaces.
+/// The counters wrap at 4 GiB; the delta handles one wrap between samples.
+type NetworkSampler() =
+    let previous = Dictionary<string, uint32 * uint32>()
+    let mutable last = 0L
+
+    member _.Sample() =
+        let now = Stopwatch.GetTimestamp()
+        let elapsed =
+            if last = 0L then 0.0
+            else float (now - last) / float Stopwatch.Frequency
+
+        last <- now
+        let mutable head = 0n
+
+        if Native.getifaddrs(&head) <> 0 || head = 0n then
+            { ReceiveBytesPerSecond = 0.0
+              TransmitBytesPerSecond = 0.0
+              InterfaceCount = 0 }
+        else
+            try
+                let seen = HashSet<string>()
+                let mutable received = 0.0
+                let mutable transmitted = 0.0
+                let mutable interfaces = 0
+                let mutable current = head
+
+                while current <> 0n do
+                    let next = Marshal.ReadIntPtr(current, 0)
+                    let namePointer = Marshal.ReadIntPtr(current, 8)
+                    let flags = uint32 (Marshal.ReadInt32(current, 16))
+                    let address = Marshal.ReadIntPtr(current, 24)
+                    let data = Marshal.ReadIntPtr(current, 48)
+
+                    if address <> 0n
+                       && data <> 0n
+                       && (flags &&& 0x1u) <> 0u
+                       && (flags &&& 0x8u) = 0u then
+                        let family = Marshal.ReadByte(address, 1)
+
+                        if family = 18uy && namePointer <> 0n then
+                            let name = Marshal.PtrToStringAnsi namePointer
+
+                            if not (String.IsNullOrEmpty name) && seen.Add name then
+                                interfaces <- interfaces + 1
+
+                                let readCounter offset =
+                                    uint32 (int64 (Marshal.ReadInt32(data, offset)) &&& 0xFFFFFFFFL)
+
+                                let incoming = readCounter 40
+                                let outgoing = readCounter 44
+
+                                match previous.TryGetValue name with
+                                | true, (oldIn, oldOut) ->
+                                    let delta current old =
+                                        if current >= old then current - old
+                                        else (0xFFFFFFFFu - old) + current + 1u
+
+                                    received <- received + float (delta incoming oldIn)
+                                    transmitted <- transmitted + float (delta outgoing oldOut)
+                                | _ ->
+                                    ()
+
+                                previous[name] <- (incoming, outgoing)
+
+                    current <- next
+
+                if elapsed > 0.0 then
+                    { ReceiveBytesPerSecond = received / elapsed
+                      TransmitBytesPerSecond = transmitted / elapsed
+                      InterfaceCount = interfaces }
+                else
+                    { ReceiveBytesPerSecond = 0.0
+                      TransmitBytesPerSecond = 0.0
+                      InterfaceCount = interfaces }
+            finally
+                Native.freeifaddrs head
+
 /// Reads one system snapshot. Safe to call on a timer thread; it does not touch WPF.
 type MetricsReader() =
     let cpu = CpuSampler()
     let memory = MemorySampler()
+    let network = NetworkSampler()
     let proc = Process.GetCurrentProcess()
 
     let topology =
@@ -199,10 +286,26 @@ type MetricsReader() =
             with _ ->
                 0L<B>
 
+        let storage =
+            try
+                let drive = DriveInfo("/")
+
+                if drive.IsReady then
+                    { TotalBytes = int64 drive.TotalSize * 1L<B>
+                      FreeBytes = int64 drive.AvailableFreeSpace * 1L<B> }
+                else
+                    { TotalBytes = 0L<B>
+                      FreeBytes = 0L<B> }
+            with _ ->
+                { TotalBytes = 0L<B>
+                  FreeBytes = 0L<B> }
+
         { CapturedAt = DateTimeOffset.Now
           Cpu = cpu.Sample()
           Topology = topology
           Memory = memory.Sample()
+          Network = network.Sample()
+          Storage = storage
           Load1 = load[0]
           Load5 = load[1]
           Load15 = load[2]

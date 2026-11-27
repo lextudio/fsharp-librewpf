@@ -17,6 +17,15 @@ type CpuTopology =
     { PerformanceCores: int
       EfficiencyCores: int }
 
+type NetworkSample =
+    { ReceiveBytesPerSecond: float
+      TransmitBytesPerSecond: float
+      InterfaceCount: int }
+
+type StorageSample =
+    { TotalBytes: int64<B>
+      FreeBytes: int64<B> }
+
 type MemorySample =
     { TotalBytes: int64<B>
       FreeBytes: int64<B>
@@ -30,6 +39,8 @@ type Snapshot =
       Cpu: CpuSample
       Topology: CpuTopology
       Memory: MemorySample
+      Network: NetworkSample
+      Storage: StorageSample
       Load1: float
       Load5: float
       Load15: float
@@ -50,3 +61,6 @@ module Format =
             String.Format(CultureInfo.InvariantCulture, "{0:F1} KB", bytes / 1024.0)
         else
             String.Format(CultureInfo.InvariantCulture, "{0:F0} B", bytes)
+
+    let rate (value: float) =
+        String.Format(CultureInfo.InvariantCulture, "{0}/s", bytes (int64 value * 1L<B>))

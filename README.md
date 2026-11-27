@@ -21,11 +21,12 @@ This repository is both a showcase and an acceptance application: if F# XAML
 compilation, compiled bindings, an XSG theme, custom drawing, or NativeAOT
 regress, `Pulse check` should say so.
 
-> Status: **M0 core proven, M1 Vitals shell in progress**. The F# app builds,
-> publishes with NativeAOT on macOS arm64, and `Pulse check` passes in both
-> builds. The Vitals layout, CPU gauge, silicon die, memory bar, CPU history,
-> and frame panel are in place. The Aero2 micro-theme and the next package
-> publish are still open; see [`docs/design.md`](docs/design.md) and
+> Status: **M0 core proven, M1 Vitals shell + M2 sensors in progress**. The F#
+> app builds, publishes with NativeAOT on macOS arm64, and `Pulse check` passes
+> in both builds. The Vitals layout, CPU gauge, silicon die, memory bar, CPU
+> history, frame panel, network, and root-volume storage are in place. The
+> Aero2 micro-theme and the next package publish are still open; see
+> [`docs/design.md`](docs/design.md) and
 > [`docs/fsharp-xsg-notes.md`](docs/fsharp-xsg-notes.md).
 
 ![Pulse Vitals](docs/screenshots/vitals-m1.png)
