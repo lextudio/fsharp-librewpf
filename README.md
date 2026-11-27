@@ -1,8 +1,21 @@
-# Pulse
+<p align="center">
+  <img src="assets/logo-1024.png" width="112" alt="Pulse logo" />
+</p>
 
-**A native F# instrument for LibreWPF.** System vitals on top, LibreWPF's own
-runtime and rendering vitals below, drawn by F# on ProGPU and published with
-NativeAOT on macOS.
+<h1 align="center">Pulse</h1>
+
+<p align="center">
+  <b>A native F# instrument for LibreWPF.</b><br />
+  System vitals on top, LibreWPF's own runtime and rendering vitals below.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/F%23-22D3EE?style=flat-square" alt="F#" />
+  <img src="https://img.shields.io/badge/XSG-compiled-A78BFA?style=flat-square" alt="XSG" />
+  <img src="https://img.shields.io/badge/NativeAOT-macOS%20arm64-0EA5E9?style=flat-square" alt="NativeAOT" />
+  <img src="https://img.shields.io/badge/LibreWPF-preview.69.70.1-6C839E?style=flat-square" alt="LibreWPF" />
+  <img src="https://img.shields.io/badge/license-MIT-A3E635?style=flat-square" alt="MIT" />
+</p>
 
 This repository is both a showcase and an acceptance application: if F# XAML
 compilation, compiled bindings, an XSG theme, custom drawing, or NativeAOT
@@ -16,6 +29,14 @@ regress, `Pulse check` should say so.
 > [`docs/fsharp-xsg-notes.md`](docs/fsharp-xsg-notes.md).
 
 ![Pulse Vitals](docs/screenshots/vitals-m1.png)
+
+## Branding
+
+- `assets/logo.svg` — vector mark; `assets/logo-1024.png` — rendered mark.
+- `assets/social-preview.png` — 1280×640 repository preview.
+- `assets/Pulse.icns` — macOS app icon for the future `.app` bundle.
+- `tools/make-assets.sh` — regenerate all of the above with `rsvg-convert`,
+  `sips`, and `iconutil`.
 
 ## Why this exists
 

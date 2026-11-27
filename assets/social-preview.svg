@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070B14" />
+      <stop offset="100%" stop-color="#05070D" />
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E6F1FF" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#6C839E" stroke-opacity="0.08" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)" />
+  <rect width="1280" height="640" fill="url(#grid)" />
+  <image href="logo-1024.png" x="56" y="92" width="456" height="456" />
+  <text x="548" y="252" fill="url(#word)" font-family="Helvetica Neue, Helvetica, sans-serif" font-size="128" font-weight="700" letter-spacing="10">PULSE</text>
+  <text x="552" y="312" fill="#6C839E" font-family="Menlo, monospace" font-size="23" letter-spacing="5">SYSTEM VITALS. RUNTIME PROOF.</text>
+  <rect x="552" y="352" width="620" height="1" fill="#1C2B45" />
+  <text x="552" y="404" fill="#22D3EE" font-family="Menlo, monospace" font-size="21" letter-spacing="3">F# · XSG · NativeAOT · ProGPU · macOS</text>
+  <text x="552" y="454" fill="#6C839E" font-family="Menlo, monospace" font-size="18" letter-spacing="2">A native instrument for the LibreWPF preview closure.</text>
+  <g fill="#0D1424" stroke="#1C2B45" stroke-width="1">
+    <rect x="552" y="500" width="92" height="34" rx="4" />
+    <rect x="654" y="500" width="78" height="34" rx="4" />
+    <rect x="742" y="500" width="132" height="34" rx="4" />
+  </g>
+  <g fill="#22D3EE" font-family="Menlo, monospace" font-size="15" letter-spacing="1">
+    <text x="566" y="522">F#</text>
+    <text x="668" y="522">XSG</text>
+    <text x="756" y="522">NativeAOT</text>
+  </g>
+</svg>

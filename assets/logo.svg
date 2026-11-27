@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#0D1424" />
+      <stop offset="100%" stop-color="#05070D" />
+    </radialGradient>
+    <linearGradient id="pulse" x1="180" y1="0" x2="844" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6F1FF" stop-opacity="0.55" />
+      <stop offset="55%" stop-color="#E6F1FF" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="dotGlow" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="224" fill="url(#bg)" stroke="#1C2B45" stroke-width="8" />
+  <g filter="url(#glow)" opacity="0.9">
+      <line x1="328.16" y1="731.09" x2="294.74" y2="770.92" stroke="#22D3EE" stroke-width="30" stroke-linecap="round" />
+      <line x1="291.73" y1="694.42" x2="251.68" y2="727.58" stroke="#2ACEEE" stroke-width="30" stroke-linecap="round" />
+      <line x1="262.49" y1="651.79" x2="217.12" y2="677.20" stroke="#33C9EF" stroke-width="30" stroke-linecap="round" />
+      <line x1="241.40" y1="604.59" x2="192.20" y2="621.42" stroke="#3CC4F0" stroke-width="30" stroke-linecap="round" />
+      <line x1="229.16" y1="554.36" x2="177.73" y2="562.07" stroke="#45BFF1" stroke-width="30" stroke-linecap="round" />
+      <line x1="226.15" y1="502.76" x2="174.18" y2="501.08" stroke="#4EBAF2" stroke-width="30" stroke-linecap="round" />
+      <line x1="232.48" y1="451.45" x2="181.66" y2="440.44" stroke="#57B5F2" stroke-width="30" stroke-linecap="round" />
+      <line x1="247.95" y1="402.13" x2="199.94" y2="382.15" stroke="#60B1F3" stroke-width="30" stroke-linecap="round" />
+      <line x1="272.04" y1="356.39" x2="228.41" y2="328.10" stroke="#69ACF4" stroke-width="30" stroke-linecap="round" />
+      <line x1="303.97" y1="315.73" x2="266.15" y2="280.05" stroke="#72A7F5" stroke-width="30" stroke-linecap="round" />
+      <line x1="342.70" y1="281.49" x2="311.92" y2="239.58" stroke="#7BA2F6" stroke-width="30" stroke-linecap="round" />
+      <line x1="386.96" y1="254.78" x2="364.22" y2="208.02" stroke="#849DF6" stroke-width="30" stroke-linecap="round" />
+      <line x1="435.30" y1="236.48" x2="421.36" y2="186.38" stroke="#8D98F7" stroke-width="30" stroke-linecap="round" />
+      <line x1="486.15" y1="227.17" x2="481.45" y2="175.38" stroke="#9693F8" stroke-width="30" stroke-linecap="round" />
+      <line x1="537.85" y1="227.17" x2="542.55" y2="175.38" stroke="#9F8FF9" stroke-width="30" stroke-linecap="round" />
+      <line x1="588.70" y1="236.48" x2="602.64" y2="186.38" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="637.04" y1="254.78" x2="659.78" y2="208.02" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="681.30" y1="281.49" x2="712.08" y2="239.58" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="720.03" y1="315.73" x2="757.85" y2="280.05" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="751.96" y1="356.39" x2="795.59" y2="328.10" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="776.05" y1="402.13" x2="824.06" y2="382.15" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="791.52" y1="451.45" x2="842.34" y2="440.44" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="797.85" y1="502.76" x2="849.82" y2="501.08" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="794.84" y1="554.36" x2="846.27" y2="562.07" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="782.60" y1="604.59" x2="831.80" y2="621.42" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="761.51" y1="651.79" x2="806.88" y2="677.20" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="732.27" y1="694.42" x2="772.32" y2="727.58" stroke="#A78BFA" stroke-width="30" stroke-linecap="round" />
+      <line x1="695.84" y1="731.09" x2="729.26" y2="770.92" stroke="#A3E635" stroke-width="30" stroke-linecap="round" />
+  </g>
+  <path d="M 168 512 H 300 L 342 512 L 382 448 L 430 620 L 474 352 L 518 584 L 552 512 H 856"
+        fill="none" stroke="url(#pulse)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+  <circle cx="856" cy="512" r="22" fill="#22D3EE" filter="url(#dotGlow)" />
+  <circle cx="856" cy="512" r="9" fill="#E6F1FF" />
+  <g opacity="0.55" fill="#6C839E" font-family="Menlo, monospace" font-size="20" letter-spacing="6">
+    <text x="512" y="842" text-anchor="middle">SYSTEM VITALS</text>
+  </g>
+</svg>
