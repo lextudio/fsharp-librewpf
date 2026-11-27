@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="src/Pulse.Metrics/Pulse.Metrics.fsproj" />
   <Project Path="src/Pulse.UI/Pulse.UI.fsproj" />
+  <Project Path="src/Pulse.Theme/Pulse.Theme.fsproj" />
   <Project Path="src/Pulse.App/Pulse.App.fsproj" />
 </Solution>

@@ -9,6 +9,10 @@ export SDKROOT="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
 cd "${repo}"
 ./tools/check-versions.sh
 
+# Always repack: the local SDK must reflect the current LibreWPF checkout, not
+# a feed left from an earlier iteration.
+./tools/pack-local-sdk.sh
+
 "${dotnet}" build src/Pulse.App/Pulse.App.fsproj -c Release -v:minimal
 
 jit="src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App"

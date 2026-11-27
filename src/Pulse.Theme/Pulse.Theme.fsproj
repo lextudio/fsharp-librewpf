@@ -1,0 +1,17 @@
+<Project Sdk="LibreWPF.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseLibreWpfXamlSourceGenerator>true</UseLibreWpfXamlSourceGenerator>
+    <ProGpuWpfUseWpfMarkup>false</ProGpuWpfUseWpfMarkup>
+    <ImportFrameworkWinFXTargets>true</ImportFrameworkWinFXTargets>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- This is the one project-level property M0 could not use before the
+         local SDK pack: register the dictionary as Aero2, which is the theme
+         name SystemResources requests on macOS. -->
+    <LibreWpfXsgResourceAssemblyName>PresentationFramework.Aero2</LibreWpfXsgResourceAssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Marker.fs" />
+  </ItemGroup>
+</Project>

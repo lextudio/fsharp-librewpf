@@ -21,11 +21,12 @@ This repository is both a showcase and an acceptance application: if F# XAML
 compilation, compiled bindings, an XSG theme, custom drawing, or NativeAOT
 regress, `Pulse check` should say so.
 
-> Status: **M0 core proven, M1 Vitals shell + M2 sensors in progress**. The F#
-> app builds, publishes with NativeAOT on macOS arm64, and `Pulse check` passes
-> in both builds. The Vitals layout, CPU gauge, silicon die, memory bar, CPU
-> history, frame panel, network, and root-volume storage are in place. The
-> Aero2 micro-theme and the next package publish are still open; see
+> Status: **M0 core proven, M1 Vitals + theme, M2 sensors**. The F# app builds,
+> publishes with NativeAOT on macOS arm64, and `Pulse check` passes in both
+> builds. The Vitals layout, CPU gauge, silicon die, memory bar, CPU history,
+> frame panel, network, root-volume storage, and the F#-compiled Aero2
+> micro-theme are in place. Local iteration uses `artifacts/local-feed`; the
+> published closure still predates the F# target fixes. See
 > [`docs/design.md`](docs/design.md) and
 > [`docs/fsharp-xsg-notes.md`](docs/fsharp-xsg-notes.md).
 
@@ -98,26 +99,34 @@ this workstation:
 `NuGet.config` points there. A GitHub Packages configuration for CI and public
 contributors is in `NuGet.github.config`.
 
-The F# tool is not yet present in the published SDK package, so M0 builds it
-from the LibreWPF checkout and points the SDK at it:
+The published SDK package predates the F# tool and target fixes. For local
+iteration, pack the current LibreWPF SDK into `artifacts/local-feed` at the
+version pinned in `global.json`:
 
 ```bash
-./tools/build-local-fsharp-tool.sh
+./tools/pack-local-sdk.sh
 dotnet build
 dotnet publish src/Pulse.App -c Release -r osx-arm64 -p:PublishAot=true
 ```
+
+`pack-local-sdk.sh` builds the F# tool, packs the SDK, installs it into the
+repository-local package cache through a normal restore, and forces the app
+restore. `NuGet.config` maps `LibreWPF.Sdk` only to that local feed; the other
+closure packages still come from OpenDevelop's feed. `tools/check.sh` always
+runs the packer before the JIT/AOT checks, so it cannot reuse a stale local SDK.
 
 Two F# path gaps found while building this app are fixed in LibreWPF commit
 `52ba6e5cc` and covered by its translation tests: byte arguments in
 `Color.FromArgb`/`FromRgb` are now cast, and the tool receives the XSG feature
 and theme properties through `--properties`. The published
-`LibreWPF.Sdk 0.1.0-preview.69.70.1` predates both; the local tool override
-carries the printer fix until the next publish, while the strict AOT switch and
-an F#-registered Aero2 theme wait for that publish.
+`LibreWPF.Sdk 0.1.0-preview.69.70.1` predates both. The local SDK pack carries
+the fixes now, so `LibreWpfXsgAotStrict` and the F#-registered Aero2 Window
+template are active in local JIT and AOT builds; the public
+`NuGet.github.config` path waits for the next publish.
 
-`tools/build-local-fsharp-tool.sh` writes a git-ignored `local.props` with the
-tool path. This is a temporary M0 bridge; the next LibreWPF publish should
-carry `tools/xsg-fsharp` and the override can go away.
+`tools/build-local-fsharp-tool.sh` is only a fallback tool-only bridge now. The
+local SDK package already contains `tools/xsg-fsharp`; the next LibreWPF publish
+makes both bridges unnecessary.
 
 ## App bundle
 
@@ -207,6 +216,7 @@ PASS
 | `docs/benchmarks.md` | Measurement method and recorded results. |
 | `src/Pulse.Metrics/` | macOS sensors and pure metric types; no WPF. |
 | `src/Pulse.UI/` | View models and custom-drawn controls; referenced by XAML. |
+| `src/Pulse.Theme/` | F#-compiled Aero2 micro-theme, registered as `PresentationFramework.Aero2`. |
 | `src/Pulse.App/` | XAML shell, F# entry point, `check` / `bench` / `capture`. |
 | `tests/Pulse.Tests/` | Unit tests for the metric layer. |
 

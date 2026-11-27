@@ -146,10 +146,11 @@ Fixed in LibreWPF commit `52ba6e5cc` on 2026-11-27:
    `LibreWpfXsgResourceAssemblyName` reaches a loose dictionary's
    `XsgComponent` attribute.
 
-The published `0.1.0-preview.69.70.1` package predates this; the new repo still
-uses that package and the local tool override, so `LibreWpfXsgAotStrict` and an
-F#-registered Aero2 theme become active only after the next LibreWPF publish.
-Do not add those switches to a project until the package carries the fix.
+The published `0.1.0-preview.69.70.1` package predates this. Pulse's local
+iteration packs the current SDK at the same version into
+`artifacts/local-feed` with `tools/pack-local-sdk.sh`, so
+`LibreWpfXsgAotStrict` and an F#-registered Aero2 theme are active now. The
+public `NuGet.github.config` path still needs the next LibreWPF publish.
 
 As a temporary workaround, a theme dictionary with `x:Class` can call the
 public `XamlSourceGeneratedResources.RegisterDictionary(assemblyName, path,

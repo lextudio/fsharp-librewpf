@@ -23,6 +23,10 @@ let private startDevFlow (app: System.Windows.Application) =
 
 [<EntryPoint; STAThread>]
 let main argv =
+    // The XSG-compiled theme must be in the generated-resource registry before
+    // the first Window asks SystemResources for Aero2.
+    Pulse.Theme.Registration.register()
+
     let app = Pulse.App.App()
 
 #if PULSE_DEVFLOW

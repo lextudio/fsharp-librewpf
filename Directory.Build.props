@@ -1,8 +1,17 @@
 <Project>
+  <Import Project="$(MSBuildThisFileDirectory)eng/Versions.props" />
+
   <PropertyGroup>
     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
     <Deterministic>true</Deterministic>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Keep the whole package closure on the version pinned here, even when a
+         locally packed LibreWPF.Sdk has a different package-version property. -->
+    <ProGpuWpfSdkVersion>$(LibreWpfVersion)</ProGpuWpfSdkVersion>
+    <ProGpuWpfPackageVersion>$(LibreWpfVersion)</ProGpuWpfPackageVersion>
+    <ProGpuWpfManagedPackageVersion>$(LibreWpfVersion)</ProGpuWpfManagedPackageVersion>
+    <ProGpuPackageVersion>$(LibreWpfVersion)</ProGpuPackageVersion>
+    <ProGpuRuntimePackageVersion>$(LibreWpfVersion)</ProGpuRuntimePackageVersion>
   </PropertyGroup>
 
   <!-- Git-ignored local overrides: a locally built F# tool, an alternate feed,

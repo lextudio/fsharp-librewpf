@@ -399,8 +399,9 @@ LibreWPF.
    `LibreWpfXsgOutputLanguage`, `UseLibreWpfXamlSourceGenerator`, and
    `MSBuildProjectDirectory`. The LibreWPF source now has a `--properties`
    channel, an MSBuild target that writes the feature/theme properties, and
-   tests; the published 69.70.1 package predates it. M1 can enable the strict
-   switch and the F#-registered theme once a package carries the fix.
+   tests. The published 69.70.1 package predates it, so M1 uses a same-version
+   local SDK pack (`tools/pack-local-sdk.sh` + `artifacts/local-feed`) to
+   exercise `LibreWpfXsgAotStrict` and the F#-registered Aero2 theme now.
 3. The F# tool registers generated components from a constructor, not a module
    initializer. `Application` is not registered. The entry point must create a
    generated object before relying on resource-path lookup.
@@ -439,7 +440,8 @@ screenshot both HTTP 200). See [`devflow.md`](devflow.md).
       normal desktop before treating it as a renderer bug.
 - [x] M1 Vitals shell: CPU gauge, silicon die, memory strata, CPU history,
       frame panel, runtime badge, responsive grid.
-- [ ] Micro-theme registered as Aero2 (waiting for the next SDK publish).
+- [x] Micro-theme registered as Aero2. It works through the local SDK feed;
+      the published package still needs the next publish.
 - [x] Network and root-volume storage sensors (M2).
 
 Acceptance: the AOT binary starts, renders the chart at 60 Hz, passes `check`,

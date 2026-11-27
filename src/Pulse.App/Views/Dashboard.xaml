@@ -8,8 +8,7 @@
         Height="860"
         MinWidth="1080"
         MinHeight="720"
-        WindowStartupLocation="CenterScreen"
-        Style="{StaticResource PulseWindowStyle}">
+        WindowStartupLocation="CenterScreen">
   <Grid Margin="24">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />

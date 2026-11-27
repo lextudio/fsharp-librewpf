@@ -10,23 +10,6 @@
     <SolidColorBrush x:Key="PulseDim" Color="{x:Static ui:Palette.Dim}" />
     <SolidColorBrush x:Key="PulseAccent" Color="{x:Static ui:Palette.Accent}" />
 
-    <!-- The app owns its window template. This keeps M0 independent of the
-         system theme while the XSG theme registration is still being wired. -->
-    <Style x:Key="PulseWindowStyle" TargetType="{x:Type Window}">
-      <Setter Property="Background" Value="{StaticResource PulseBackground}" />
-      <Setter Property="Foreground" Value="{StaticResource PulseText}" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="{x:Type Window}">
-            <Border Background="{TemplateBinding Background}">
-              <AdornerDecorator>
-                <ContentPresenter ContentSource="Content" />
-              </AdornerDecorator>
-            </Border>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
 
     <Style TargetType="{x:Type TextBlock}">
       <Setter Property="Foreground" Value="{StaticResource PulseText}" />
