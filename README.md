@@ -119,6 +119,20 @@ an F#-registered Aero2 theme wait for that publish.
 tool path. This is a temporary M0 bridge; the next LibreWPF publish should
 carry `tools/xsg-fsharp` and the override can go away.
 
+## App bundle
+
+After an AOT publish, wrap the output in a minimal `.app` with the Pulse icon:
+
+```bash
+./tools/make-app.sh
+open artifacts/Pulse.app
+```
+
+The bundle is for local use: the apphost is linker-signed ad-hoc by the
+toolchain, and the bundle is not notarized. The icon is `assets/Pulse.icns`;
+the bundle identifier is `com.lextudio.pulse`. A release bundle should prune
+the static libraries and build-only files from the publish output.
+
 ## DevFlow
 
 The LibreWPF DevFlow agent is opt-in and comes from lextudio GitHub Packages:
