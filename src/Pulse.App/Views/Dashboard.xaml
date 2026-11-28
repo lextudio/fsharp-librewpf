@@ -40,12 +40,20 @@
                    Text="1 VITALS"
                    Background="Transparent"
                    Padding="4,2"
-                   Margin="0,0,10,0"
+                   Margin="0,0,8,0"
+                   FontFamily="Menlo"
+                   FontSize="10"
+                   Foreground="{StaticResource PulseDim}" />
+        <TextBlock x:Name="SiliconTab"
+                   Text="2 SILICON"
+                   Background="Transparent"
+                   Padding="4,2"
+                   Margin="0,0,8,0"
                    FontFamily="Menlo"
                    FontSize="10"
                    Foreground="{StaticResource PulseDim}" />
         <TextBlock x:Name="ProofTab"
-                   Text="2 PROOF"
+                   Text="3 PROOF"
                    Background="Transparent"
                    Padding="4,2"
                    Margin="0,0,14,0"
@@ -241,6 +249,60 @@
       </Border>
     </Grid>
 
+    <Grid x:Name="SiliconView" Grid.Row="1" Visibility="Collapsed">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1.05*" />
+        <ColumnDefinition Width="1.45*" />
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0"
+              Margin="0,0,12,0"
+              Padding="20"
+              Background="{StaticResource PulsePanel}"
+              BorderBrush="{StaticResource PulseBorder}"
+              BorderThickness="1"
+              CornerRadius="6">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <TextBlock Grid.Row="0"
+                     Text="SILICON / PER-CORE DIE"
+                     FontSize="11"
+                     Foreground="{StaticResource PulseDim}" />
+          <ui:SiliconDie x:Name="SiliconLargeDie" Grid.Row="1" Margin="0,12,0,0" />
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1"
+              Padding="20"
+              Background="{StaticResource PulsePanel}"
+              BorderBrush="{StaticResource PulseBorder}"
+              BorderThickness="1"
+              CornerRadius="6">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock Grid.Row="0"
+                     Text="CORE HISTORY / 60 SECONDS"
+                     FontSize="11"
+                     Foreground="{StaticResource PulseDim}" />
+          <ui:CoreHeatmap x:Name="Heatmap" Grid.Row="1" Margin="0,12,0,0" />
+          <TextBlock x:Name="SiliconValue"
+                     Grid.Row="2"
+                     Text="{Binding SiliconText}"
+                     Margin="0,12,0,0"
+                     FontFamily="Menlo"
+                     FontSize="11"
+                     Foreground="{StaticResource PulseDim}" />
+        </Grid>
+      </Border>
+    </Grid>
+
     <Grid x:Name="ProofView" Grid.Row="1" Visibility="Collapsed">
       <Border Padding="24"
               Background="{StaticResource PulsePanel}"
@@ -257,7 +319,7 @@
                      FontSize="13"
                      LineHeight="24"
                      Foreground="{StaticResource PulseText}" />
-          <TextBlock Text="Press 1 for Vitals, 2 for Proof, Space to pause."
+          <TextBlock Text="Press 1 for Vitals, 2 for Silicon, 3 for Proof, Space to pause."
                      Margin="0,26,0,0"
                      FontFamily="Menlo"
                      FontSize="10"

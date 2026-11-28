@@ -5,7 +5,7 @@ open System.Globalization
 open System.Windows
 open System.Windows.Media
 
-module private DiePalette =
+module SiliconPalette =
     let die =
         let brush = SolidColorBrush(Color.FromRgb(9uy, 13uy, 24uy))
         brush.Freeze()
@@ -25,6 +25,11 @@ module private DiePalette =
 
     let label =
         let brush = SolidColorBrush(Color.FromRgb(0x6Cuy, 0x83uy, 0x9Euy))
+        brush.Freeze()
+        brush
+
+    let empty =
+        let brush = SolidColorBrush(Color.FromRgb(0x12uy, 0x18uy, 0x26uy))
         brush.Freeze()
         brush
 
@@ -78,21 +83,21 @@ type SiliconDie() as this =
 
         if width > 8.0 && height > 8.0 then
             let dieRect = Rect(4.0, 4.0, width - 8.0, height - 8.0)
-            dc.DrawRoundedRectangle(DiePalette.die, DiePalette.border, dieRect, 8.0, 8.0)
+            dc.DrawRoundedRectangle(SiliconPalette.die, SiliconPalette.border, dieRect, 8.0, 8.0)
 
             // Package pins.
             let mutable x = dieRect.Left + 12.0
 
             while x < dieRect.Right - 8.0 do
-                dc.DrawLine(DiePalette.pin, Point(x, dieRect.Top - 4.0), Point(x, dieRect.Top))
-                dc.DrawLine(DiePalette.pin, Point(x, dieRect.Bottom), Point(x, dieRect.Bottom + 4.0))
+                dc.DrawLine(SiliconPalette.pin, Point(x, dieRect.Top - 4.0), Point(x, dieRect.Top))
+                dc.DrawLine(SiliconPalette.pin, Point(x, dieRect.Bottom), Point(x, dieRect.Bottom + 4.0))
                 x <- x + 12.0
 
             let mutable y = dieRect.Top + 12.0
 
             while y < dieRect.Bottom - 8.0 do
-                dc.DrawLine(DiePalette.pin, Point(dieRect.Left - 4.0, y), Point(dieRect.Left, y))
-                dc.DrawLine(DiePalette.pin, Point(dieRect.Right, y), Point(dieRect.Right + 4.0, y))
+                dc.DrawLine(SiliconPalette.pin, Point(dieRect.Left - 4.0, y), Point(dieRect.Left, y))
+                dc.DrawLine(SiliconPalette.pin, Point(dieRect.Right, y), Point(dieRect.Right + 4.0, y))
                 y <- y + 12.0
 
             let total = values.Length
@@ -103,7 +108,7 @@ type SiliconDie() as this =
                     let pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip
 
                     let title =
-                        FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, DiePalette.typeface, 9.0, DiePalette.label, pixelsPerDip)
+                        FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, SiliconPalette.typeface, 9.0, SiliconPalette.label, pixelsPerDip)
 
                     dc.DrawText(title, Point(area.Left, area.Top))
 
@@ -127,7 +132,7 @@ type SiliconDie() as this =
                             )
 
                         let load = if offset + index < total then values[offset + index] else 0.0
-                        let color = DiePalette.loadColor load
+                        let color = SiliconPalette.loadColor load
 
                         let glow =
                             SolidColorBrush(Color.FromArgb(0x33uy, color.R, color.G, color.B))
@@ -146,7 +151,7 @@ type SiliconDie() as this =
                                 name + string index,
                                 CultureInfo.InvariantCulture,
                                 FlowDirection.LeftToRight,
-                                DiePalette.typeface,
+                                SiliconPalette.typeface,
                                 8.0,
                                 SolidColorBrush(Color.FromArgb(0xCCuy, 0x05uy, 0x07uy, 0x0Duy)),
                                 pixelsPerDip

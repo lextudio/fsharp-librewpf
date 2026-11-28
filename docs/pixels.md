@@ -22,6 +22,10 @@ PASS
 - The window is borderless in freeze mode (`WindowStyle.None`,
   `ResizeMode.NoResize`), so the capture contains only the client area. There is
   no title bar or window shadow to align or exclude.
+- `MacWindowCapture` redraws the window image into an sRGB bitmap before writing
+  the PNG, so a capture does not depend on the display's colour profile. Without
+  this, two captures of the same frozen scene could differ by a few levels when
+  the window server applied a different profile.
 - Two JIT captures must be **exactly** identical. Their differing-pixel count
   must be 0; any nondeterminism in the frozen scene fails the gate.
 - JIT and NativeAOT captures are compared directly. The only intended difference

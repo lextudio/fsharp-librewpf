@@ -38,9 +38,10 @@ Tagline: *System vitals. Runtime proof.*
 
 ### 1.2 Silicon
 
-A larger die view and a per-core history heatmap. It exists to show that the
-custom drawing pipeline can animate many independent marks without a chart
-library.
+A larger die view and a 60-second per-core history heatmap. It exists to show
+that the custom drawing pipeline can animate many independent marks without a
+chart library. `CoreHeatmap` draws one row per core and one column per sample,
+newest on the right, using the same load palette as `SiliconDie`.
 
 ### 1.3 Proof
 
@@ -353,8 +354,11 @@ package version are recorded with every result.
 ### 6.3 `Pulse capture`
 
 Captures this process's own window with CoreGraphics/ImageIO P/Invoke; a
-process may capture its own window without Screen Recording permission. This
-is a port of the technique used by `samples/XsgNativeAot`.
+process may capture its own window without Screen Recording permission. The
+image is redrawn into an sRGB bitmap before PNG encoding so the result does not
+depend on the display colour profile. This is a port of the technique used by
+`samples/XsgNativeAot`. `--view vitals|silicon|proof` selects the captured view
+and `--freeze` hides the window chrome and renders the deterministic scene.
 
 ### 6.4 Pixel comparison
 
@@ -477,14 +481,16 @@ section requires.
 - [x] Continuous one-second scroll offset, hover crosshair/readout, Space
       pause/resume.
 - [ ] Draw-time instrumentation beyond frame intervals and allocations.
-- [ ] Freeze-on-click and view switching (Vitals/Silicon/Proof).
+- [x] View switching (Vitals/Silicon/Proof) via `1`/`2`/`3` and header tabs.
+- [ ] Freeze-on-click.
 
 ### M4 — proof
 
 - [x] `check`, `bench --json`, `capture`.
-- [x] Proof view and runtime facts; `1`/`2` switches Vitals/Proof.
+- [x] Silicon view: large die plus 60-second per-core heatmap.
+- [x] Proof view and runtime facts; `1`/`2`/`3` switches Vitals/Silicon/Proof.
 - [x] `tools/bench.sh` JIT/AOT table.
-- [x] `--freeze` screenshots with a deterministic scene.
+- [x] `--freeze` screenshots with a deterministic scene, sRGB-normalized.
 - [x] Record/replay JSON through the controller.
 - [x] Pixel parity script: same-mode exact, JIT/AOT within the label allowance.
 - [ ] Pixel results in CI.

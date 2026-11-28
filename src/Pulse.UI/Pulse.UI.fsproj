@@ -18,6 +18,7 @@
     <Compile Include="PulseLine.fs" />
     <Compile Include="RadialGauge.fs" />
     <Compile Include="SiliconDie.fs" />
+    <Compile Include="CoreHeatmap.fs" />
     <Compile Include="MemoryStrata.fs" />
   </ItemGroup>
 </Project>

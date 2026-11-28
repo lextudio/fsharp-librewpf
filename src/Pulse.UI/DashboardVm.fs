@@ -24,6 +24,7 @@ type DashboardVm() =
     let mutable storageText = "storage —"
     let mutable pauseText = "LIVE"
     let mutable proofText = "Runtime facts are collected after the first frame."
+    let mutable siliconText = "— cores"
 
     member this.CpuText
         with get () = cpuText
@@ -95,6 +96,13 @@ type DashboardVm() =
                 coreText <- value
                 this.OnPropertyChanged "CoreText"
 
+    member this.SiliconText
+        with get () = siliconText
+        and set value =
+            if not (String.Equals(siliconText, value, StringComparison.Ordinal)) then
+                siliconText <- value
+                this.OnPropertyChanged "SiliconText"
+
     member this.StartupText
         with get () = startupText
         and set value =
@@ -154,6 +162,14 @@ type DashboardVm() =
                 )
             else
                 String.Format(CultureInfo.InvariantCulture, "{0} cores", snapshot.Cpu.PerCore.Length)
+        this.SiliconText <-
+            String.Format(
+                CultureInfo.InvariantCulture,
+                "{0} cores · {1} · {2} total",
+                snapshot.Cpu.PerCore.Length,
+                this.CoreText,
+                Format.percent snapshot.Cpu.Total
+            )
         this.NetworkText <-
             String.Format(
                 CultureInfo.InvariantCulture,

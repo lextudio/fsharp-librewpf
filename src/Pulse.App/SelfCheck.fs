@@ -145,9 +145,24 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
             )
 
             controller.HandleKey(Key.D2, false) |> ignore
-            check "proof view" (window.ProofView.Visibility = Visibility.Visible && window.VitalsView.Visibility = Visibility.Collapsed)
+            check "silicon view" (
+                window.SiliconView.Visibility = Visibility.Visible
+                && window.VitalsView.Visibility = Visibility.Collapsed
+                && window.ProofView.Visibility = Visibility.Collapsed
+            )
+            check "heatmap history" (window.Heatmap.SampleCount > 0)
+            controller.HandleKey(Key.D3, false) |> ignore
+            check "proof view" (
+                window.ProofView.Visibility = Visibility.Visible
+                && window.VitalsView.Visibility = Visibility.Collapsed
+                && window.SiliconView.Visibility = Visibility.Collapsed
+            )
             controller.HandleKey(Key.D1, false) |> ignore
-            check "vitals view" (window.VitalsView.Visibility = Visibility.Visible && window.ProofView.Visibility = Visibility.Collapsed)
+            check "vitals view" (
+                window.VitalsView.Visibility = Visibility.Visible
+                && window.ProofView.Visibility = Visibility.Collapsed
+                && window.SiliconView.Visibility = Visibility.Collapsed
+            )
             check "proof facts" (controller.Vm.ProofText.Contains("NativeAOT") && controller.Vm.ProofText.Contains("XSG"))
 
             let click (element: UIElement) =
@@ -155,13 +170,28 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
                 args.RoutedEvent <- UIElement.MouseLeftButtonUpEvent
                 element.RaiseEvent args
 
+            click window.SiliconTab
+            check "silicon tab" (
+                window.SiliconView.Visibility = Visibility.Visible
+                && window.VitalsView.Visibility = Visibility.Collapsed
+                && window.ProofView.Visibility = Visibility.Collapsed
+            )
             click window.ProofTab
-            check "proof tab" (window.ProofView.Visibility = Visibility.Visible && window.VitalsView.Visibility = Visibility.Collapsed)
+            check "proof tab" (
+                window.ProofView.Visibility = Visibility.Visible
+                && window.VitalsView.Visibility = Visibility.Collapsed
+                && window.SiliconView.Visibility = Visibility.Collapsed
+            )
             click window.VitalsTab
-            check "vitals tab" (window.VitalsView.Visibility = Visibility.Visible && window.ProofView.Visibility = Visibility.Collapsed)
+            check "vitals tab" (
+                window.VitalsView.Visibility = Visibility.Visible
+                && window.ProofView.Visibility = Visibility.Collapsed
+                && window.SiliconView.Visibility = Visibility.Collapsed
+            )
 
             controller.Freeze()
             check "freeze state" (controller.Vm.PauseText = "FROZEN")
+            check "freeze silicon" (window.Heatmap.SampleCount = 60 && controller.Vm.SiliconText.Contains("10 cores"))
             controller.TogglePause()
 
             let beforePause = controller.Vm.PauseText

@@ -117,9 +117,12 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
             while history.Count > 90 do
                 history.RemoveAt 0
 
+            let perCore = snapshot.Cpu.PerCore |> Array.map float
             window.Trace.SetValues(history.ToArray())
             window.Gauge.SetValue(float snapshot.Cpu.Total)
-            window.Die.SetValues(snapshot.Cpu.PerCore |> Array.map float, snapshot.Topology.PerformanceCores)
+            window.Die.SetValues(perCore, snapshot.Topology.PerformanceCores)
+            window.SiliconLargeDie.SetValues(perCore, snapshot.Topology.PerformanceCores)
+            window.Heatmap.Push(perCore, snapshot.Topology.PerformanceCores)
 
             let memory = snapshot.Memory
             let used = max 0L<B> (memory.TotalBytes - memory.FreeBytes - memory.InactiveBytes)
@@ -221,10 +224,17 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
 
     let showVitals () =
         window.VitalsView.Visibility <- Visibility.Visible
+        window.SiliconView.Visibility <- Visibility.Collapsed
+        window.ProofView.Visibility <- Visibility.Collapsed
+
+    let showSilicon () =
+        window.VitalsView.Visibility <- Visibility.Collapsed
+        window.SiliconView.Visibility <- Visibility.Visible
         window.ProofView.Visibility <- Visibility.Collapsed
 
     let showProof () =
         window.VitalsView.Visibility <- Visibility.Collapsed
+        window.SiliconView.Visibility <- Visibility.Collapsed
         window.ProofView.Visibility <- Visibility.Visible
 
     let handleKey (key: Key) (isRepeat: bool) =
@@ -235,6 +245,9 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
             showVitals ()
             true
         elif key = Key.D2 || key = Key.NumPad2 then
+            showSilicon ()
+            true
+        elif key = Key.D3 || key = Key.NumPad3 then
             showProof ()
             true
         else
@@ -264,8 +277,10 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
         CompositionTarget.Rendering.AddHandler onRender
         window.KeyDown.Add onKey
         window.VitalsTab.MouseLeftButtonUp.Add(fun _ -> showVitals ())
+        window.SiliconTab.MouseLeftButtonUp.Add(fun _ -> showSilicon ())
         window.ProofTab.MouseLeftButtonUp.Add(fun _ -> showProof ())
         window.VitalsTab.Cursor <- Cursors.Hand
+        window.SiliconTab.Cursor <- Cursors.Hand
         window.ProofTab.Cursor <- Cursors.Hand
         rebuildProof ()
 
@@ -302,10 +317,19 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
             Array.init 120 (fun index ->
                 5.0 + 2.0 * Math.Sin(float index / 9.0) + 1.4 * Math.Cos(float index / 4.0))
 
+        let silicon = [| 25.0; 40.0; 55.0; 70.0; 85.0; 45.0; 60.0; 75.0; 30.0; 50.0 |]
+
+        let heat =
+            Array.init 60 (fun sample ->
+                Array.init 10 (fun core ->
+                    60.0 + 35.0 * Math.Sin(float (sample + core * 7) / 5.0)))
+
         window.Trace.SetValues cpuHistory
         window.FrameGraph.SetValues frameHistory
         window.Gauge.SetValue 62.0
-        window.Die.SetValues([| 25.0; 40.0; 55.0; 70.0; 85.0; 45.0; 60.0; 75.0; 30.0; 50.0 |], 8)
+        window.Die.SetValues(silicon, 8)
+        window.SiliconLargeDie.SetValues(silicon, 8)
+        window.Heatmap.SetHistory(heat, 8)
         window.MemoryBar.SetValues(3.2e9, 4.8e9, 9.6e9, 16.0e9)
 
         vm.CpuText <- "62%"
@@ -313,6 +337,7 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
         vm.LoadText <- "load 2.31  1.98  1.74"
         vm.MemoryDetail <- "wired 3.2 GB  ·  compressed 4.8 GB"
         vm.CoreText <- "8 P + 2 E"
+        vm.SiliconText <- "10 cores · 8 P + 2 E · 62% total"
         vm.NetworkText <- "↓ 12.4 MB/s   ↑ 1.1 MB/s"
         vm.StorageText <- "storage 136.6 GB free / 926.4 GB"
         vm.FrameText <- "p50 8.1  p95 12.4  p99 16.2 ms  ·  0 dropped"
@@ -344,3 +369,14 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
           Frames = sorted.Length }
     member _.TogglePause() = togglePause ()
     member _.HandleKey(key: Key, isRepeat: bool) = handleKey key isRepeat
+
+    member self.ShowView(view: string, freeze: bool) =
+        if freeze then
+            self.Freeze()
+
+        let name = if isNull view then "vitals" else view.ToLowerInvariant()
+
+        match name with
+        | "silicon" -> showSilicon ()
+        | "proof" -> showProof ()
+        | _ -> showVitals ()

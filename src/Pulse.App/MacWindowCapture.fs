@@ -73,6 +73,35 @@ module MacWindowCapture =
     [<DllImport(CoreFoundation)>]
     extern void CFRelease(nativeint value)
 
+    [<DllImport(CoreGraphics)>]
+    extern nativeint CGColorSpaceCreateWithName(nativeint name)
+
+    [<DllImport(CoreGraphics)>]
+    extern void CGColorSpaceRelease(nativeint space)
+
+    [<DllImport(CoreGraphics)>]
+    extern nativeint CGBitmapContextCreate(
+        nativeint data,
+        unativeint width,
+        unativeint height,
+        unativeint bitsPerComponent,
+        unativeint bytesPerRow,
+        nativeint space,
+        uint bitmapInfo
+    )
+
+    [<DllImport(CoreGraphics)>]
+    extern void CGContextDrawImage(nativeint context, CGRect rect, nativeint image)
+
+    [<DllImport(CoreGraphics)>]
+    extern nativeint CGBitmapContextCreateImage(nativeint context)
+
+    [<DllImport(CoreGraphics)>]
+    extern void CGContextRelease(nativeint context)
+
+    [<DllImport(CoreGraphics)>]
+    extern void CGImageRelease(nativeint image)
+
     [<DllImport(ImageIO)>]
     extern nativeint CGImageDestinationCreateWithURL(nativeint url, nativeint imageType, unativeint count, nativeint options)
 
@@ -157,6 +186,43 @@ module MacWindowCapture =
             finally
                 CFRelease windows
 
+    /// Redraws the window image into an sRGB bitmap so a capture does not depend
+    /// on the display's colour profile. Without this, captures of the same frozen
+    /// scene can differ by a few levels from one run to the next.
+    let private toSrgb (image: nativeint) =
+        let width = CGImageGetWidth image
+        let height = CGImageGetHeight image
+
+        if width = 0un || height = 0un then
+            None
+        else
+            let name = CFStringCreateWithCString(0n, "sRGB", Utf8)
+            let space = if name = 0n then 0n else CGColorSpaceCreateWithName name
+
+            let context =
+                if space = 0n then
+                    0n
+                else
+                    CGBitmapContextCreate(0n, width, height, 8un, width * 4un, space, 1u)
+
+            try
+                if context = 0n then
+                    None
+                else
+                    CGContextDrawImage(
+                        context,
+                        CGRect(0.0, 0.0, float (uint64 width), float (uint64 height)),
+                        image
+                    )
+
+                    let normalized = CGBitmapContextCreateImage context
+
+                    if normalized = 0n then None else Some normalized
+            finally
+                if context <> 0n then CGContextRelease context
+                if space <> 0n then CGColorSpaceRelease space
+                if name <> 0n then CFRelease name
+
     /// Saves the window as PNG, returning its pixel size or the reason it could
     /// not be captured.
     let save (path: string) (title: string) =
@@ -179,6 +245,8 @@ module MacWindowCapture =
                 else
                     let width = CGImageGetWidth image
                     let height = CGImageGetHeight image
+                    let normalized = toSrgb image
+                    let output = match normalized with Some value -> value | None -> image
                     let imageType = CFStringCreateWithCString(0n, "public.png", Utf8)
                     let cfPath = CFStringCreateWithCString(0n, path, Utf8)
 
@@ -200,7 +268,7 @@ module MacWindowCapture =
                         elif destination = 0n then
                             Error "could not create the PNG destination"
                         else
-                            CGImageDestinationAddImage(destination, image, 0n)
+                            CGImageDestinationAddImage(destination, output, 0n)
                             let saved = CGImageDestinationFinalize destination <> 0uy
 
                             if saved then
@@ -219,4 +287,7 @@ module MacWindowCapture =
                         if url <> 0n then CFRelease url
                         if cfPath <> 0n then CFRelease cfPath
                         if imageType <> 0n then CFRelease imageType
-                        CFRelease image
+                        match normalized with
+                        | Some value -> CGImageRelease value
+                        | None -> ()
+                        CGImageRelease image

@@ -86,8 +86,10 @@ let main argv =
 
     match argv with
     | [| "check" |] -> SelfCheck.run app window controller
-    | [| "capture"; path |] -> Capture.run app window controller path false
-    | [| "capture"; path; "--freeze" |] -> Capture.run app window controller path true
+    | args when args.Length >= 2 && args[0] = "capture" ->
+        let freeze = Array.contains "--freeze" args
+        let view = argValue "--view" |> Option.defaultValue "vitals"
+        Capture.run app window controller args[1] freeze view
     | args when args.Length > 0 && args[0] = "bench" ->
         Bench.run app controller (parseSeconds 10) (Array.contains "--json" args)
     | args when args.Length > 0 && args[0] = "record" ->

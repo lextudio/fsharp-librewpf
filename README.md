@@ -21,15 +21,17 @@ This repository is both a showcase and an acceptance application: if F# XAML
 compilation, compiled bindings, an XSG theme, custom drawing, or NativeAOT
 regress, `Pulse check` should say so.
 
-> Status: **M0 core proven, M1 Vitals + theme, M2 sensors**. The F# app builds,
-> publishes with NativeAOT on macOS arm64, and `Pulse check` passes in both
-> builds. The Vitals layout, CPU gauge, silicon die, memory bar, CPU history,
-> frame panel, network, root-volume storage, continuous chart scrolling,
-> hover readouts, pause-on-Space, and the F#-compiled Aero2 micro-theme are in
-> place. Local iteration uses `artifacts/local-feed`; the
-> published closure still predates the F# target fixes. See
-> [`docs/design.md`](docs/design.md) and
-> [`docs/fsharp-xsg-notes.md`](docs/fsharp-xsg-notes.md).
+> Status: **M0 core proven, M1 Vitals + theme, M2 sensors, M3 motion, M4 proof
+> and measurement**. The F# app builds, publishes with NativeAOT on macOS arm64,
+> and `Pulse check` passes in both builds. Vitals, Silicon (large die plus
+> 60-second per-core heatmap), and Proof views are in place, along with
+> continuous chart scrolling, hover readouts, pause-on-Space, the F#-compiled
+> Aero2 micro-theme, deterministic frozen captures, record/replay JSON, a
+> JIT/AOT benchmark, and a JIT/AOT pixel parity gate. Local iteration uses
+> `artifacts/local-feed`; the published closure still predates the F# target
+> fixes. See [`docs/design.md`](docs/design.md),
+> [`docs/fsharp-xsg-notes.md`](docs/fsharp-xsg-notes.md), and
+> [`docs/pixels.md`](docs/pixels.md).
 
 ![Pulse Vitals](docs/screenshots/vitals-frozen.png)
 
@@ -80,9 +82,11 @@ Pulse makes those claims visible:
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Three views: **Vitals**, **Silicon** (large per-core die map), and **Proof**
-(runtime facts and self-check). See the design document for the full
-experience.
+Three views: **Vitals**, **Silicon** (large per-core die map plus a 60-second
+per-core heatmap), and **Proof** (runtime facts and self-check). `1` / `2` / `3`
+switch views. See the design document for the full experience.
+
+![Pulse Silicon](docs/screenshots/silicon-frozen.png)
 
 ## Build
 
@@ -187,9 +191,13 @@ memory values are set to a deterministic sample, and the window is borderless:
 ```bash
 src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App \
   capture docs/screenshots/vitals-frozen.png --freeze
+
+src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App \
+  capture docs/screenshots/silicon-frozen.png --freeze --view silicon
 ```
 
-The same command works on the AOT publish output.
+`--view vitals|silicon|proof` selects the view (default Vitals). The same
+command works on the AOT publish output.
 
 ## Pixel parity
 
