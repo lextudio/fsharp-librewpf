@@ -21,15 +21,18 @@ This repository is both a showcase and an acceptance application: if F# XAML
 compilation, compiled bindings, an XSG theme, custom drawing, or NativeAOT
 regress, `Pulse check` should say so.
 
-> Status: **M0 core proven, M1 Vitals + theme, M2 sensors, M3 motion, M4 proof
-> and measurement**. The F# app builds, publishes with NativeAOT on macOS arm64,
-> and `Pulse check` passes in both builds. Vitals, Silicon (large die plus
-> 60-second per-core heatmap), and Proof views are in place, along with
-> continuous chart scrolling, hover readouts, pause-on-Space, the F#-compiled
-> Aero2 micro-theme, deterministic frozen captures, record/replay JSON, a
-> JIT/AOT benchmark, and a JIT/AOT pixel parity gate. Local iteration uses
-> `artifacts/local-feed`; the published closure still predates the F# target
-> fixes. See [`docs/design.md`](docs/design.md),
+> Status: **Vitals, Silicon and Proof views on a macOS design system.** The F# app
+> builds, publishes with NativeAOT on macOS arm64, and `Pulse check` passes in both
+> builds. The UI follows [`docs/design-system.md`](docs/design-system.md): measured macOS
+> system colours, your accent colour, SF Pro / SF Mono, an instrument-panel layout, and
+> Auto / Light / Dark appearance. Also in place: continuous chart scrolling, hover
+> readouts, pause-on-Space, the F#-compiled Aero2 micro-theme, deterministic frozen
+> captures, record/replay JSON, a JIT/AOT benchmark, and a JIT/AOT pixel parity gate.
+> Local iteration uses `artifacts/local-feed`; the published closure still predates the F#
+> target fixes and the macOS window work (title-bar fusion, material backdrop, real font
+> weights), so Pulse keeps a normal title bar and Regular weight until the next LibreWPF
+> publish. See [`docs/design.md`](docs/design.md),
+> [`docs/design-system.md`](docs/design-system.md),
 > [`docs/fsharp-xsg-notes.md`](docs/fsharp-xsg-notes.md), and
 > [`docs/pixels.md`](docs/pixels.md).
 
@@ -62,29 +65,21 @@ Pulse makes those claims visible:
 
 ## The dashboard
 
-```text
-┌────────────────────────────────────────────────────────────────────────────┐
-│ PULSE   SYSTEM VITALS      [XSG] [AOT] [arm64]        14:32:07  up 3d 04h │
-├──────────────────────┬────────────────────────────────┬────────────────────┤
-│  CPU  42%            │  CPU HISTORY                   │  MEMORY 11.2/16 GB │
-│  ◜◝◜◝  gauge          │  ╭──────────────────────────╮  │  ███████░░░        │
-│  load 2.4 1.9 1.7    │  │      ╱╲    ╱╲            │  │  wired 3.1 GB      │
-│                      │  │  ╱╲╱  ╲╱╲╱  ╲           │  │  compressed 0.8 GB │
-│  SILICON             │  ╰──────────────────────────╯  │  NETWORK           │
-│  ┌───┐ ┌───┐         │  P0 P1 P2 P3 P4 P5  E0..E3     │  ↓ 12.4 MB/s       │
-│  │P0 │ │P1 │  ...    │  ██ ██ ██ ██ ██ ██  ██ ██     │  ↑  0.8 MB/s       │
-│  └───┘ └───┘         │                                │                    │
-│                      │  FRAME TIME                    │  APP / GC          │
-│                      │  ╱╲╱╲╱╲╱╲ 16.7ms ─────────    │  RSS 52 MB         │
-│                      │  p50 3.1  p95 5.4  p99 8.2    │  alloc 0.4 KB/fr   │
-├──────────────────────┴────────────────────────────────┴────────────────────┤
-│ 60.0 fps · 0 dropped · UI 1.8 ms · draw 2.3 ms · no BAML                   │
-└────────────────────────────────────────────────────────────────────────────┘
-```
+A toolbar with a segmented view switch (**Vitals | Silicon | Proof**), a status chip
+(`LIVE` / `PAUSED` / `FROZEN`), the runtime mode (`JIT` / `AOT`), the frame rate and an
+`Auto | Light | Dark` appearance switch; panels below on a 12-column grid; a 22 pt status
+bar at the bottom.
 
-Three views: **Vitals**, **Silicon** (large per-core die map plus a 60-second
-per-core heatmap), and **Proof** (runtime facts and self-check). `1` / `2` / `3`
-switch views. See the design document for the full experience.
+- **Vitals**: CPU gauge, CPU history, memory strata, a compact per-core Silicon map, frame
+  time and runtime facts.
+- **Silicon**: a large per-core die map plus a 60-second per-core heatmap.
+- **Proof**: runtime facts and the self-check, including the AOT verdict.
+
+Keys: `1` / `2` / `3` switch views, `Tab` to a switch then arrows / Home / End move it,
+`Space` pauses. The appearance follows the system by default; your choice is saved in
+`~/Library/Application Support/Pulse/settings.json`, and the system accent colour and
+appearance are re-read on every sensor sample, so changing them while Pulse runs recolours
+the app.
 
 ![Pulse Silicon](docs/screenshots/silicon-frozen.png)
 
@@ -245,7 +240,7 @@ src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App capture /tmp/pulse
 Full gate:
 
 ```bash
-./tools/check.sh          # JIT + NativeAOT self-check
+./tools/check.sh          # design gate + JIT + NativeAOT self-check
 ./tools/bench.sh          # JIT/AOT benchmark table
 ./tools/pixel-parity.sh   # deterministic frozen-scene parity
 ```
