@@ -358,10 +358,12 @@ is a port of the technique used by `samples/XsgNativeAot`.
 
 ### 6.4 Pixel comparison
 
-`Pulse replay frozen.json --freeze` renders a fixed snapshot with animation
-frozen. JIT and AOT captures are aligned on the client area and compared; the
-title bar is excluded, as in the existing LibreWPF sample. This proves that the
-XSG-compiled F# tree and the NativeAOT build render the same content.
+`capture <path> --freeze` hides the title bar (`WindowStyle.None`) and renders a
+fixed snapshot, so the PNG contains only the client area. Two runs of the same
+mode must be pixel-identical; JIT and AOT are compared directly and may differ
+only by the runtime-mode label, within a documented pixel/RMSE allowance. This
+proves that the XSG-compiled F# tree and the NativeAOT build render the same
+content. `tools/pixel-parity.sh` runs the gate; `docs/pixels.md` describes it.
 
 ### 6.5 CI
 
@@ -484,7 +486,8 @@ section requires.
 - [x] `tools/bench.sh` JIT/AOT table.
 - [x] `--freeze` screenshots with a deterministic scene.
 - [x] Record/replay JSON through the controller.
-- [ ] Pixel comparison script/CI results.
+- [x] Pixel parity script: same-mode exact, JIT/AOT within the label allowance.
+- [ ] Pixel results in CI.
 
 ### M5 — release
 

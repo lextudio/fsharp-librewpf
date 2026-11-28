@@ -57,7 +57,13 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
             check "die rendered" (window.Die.RenderCount > 0)
             check "memory bar rendered" (window.MemoryBar.RenderCount > 0)
             check "frame graph rendered" (window.FrameGraph.RenderCount > 0)
-            check "runtime badge" (window.BadgeValue.Text = "JIT" || window.BadgeValue.Text = "AOT")
+            let expectedBadge =
+                if RuntimeFeature.IsDynamicCodeSupported then "JIT" else "AOT"
+
+            check "runtime badge" (
+                window.BadgeValue.Text = expectedBadge
+                && controller.Vm.RuntimeText.Contains(expectedBadge)
+            )
 
             let binding = BindingOperations.GetBinding(window.CpuValue, TextBlock.TextProperty)
             let path = if isNull binding || isNull binding.Path then "" else binding.Path.Path

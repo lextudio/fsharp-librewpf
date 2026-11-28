@@ -180,9 +180,9 @@ startup-sized frame intervals.
 
 ## Frozen capture
 
-For deterministic screenshots (and future pixel comparison), `capture` accepts a
-frozen scene where sampling, scroll, and the breathe animation are stopped and
-CPU/frame/memory values are set to a deterministic sample:
+For deterministic screenshots and pixel comparison, `capture` accepts a frozen
+scene where sampling, scroll, and the breathe animation are stopped, CPU/frame/
+memory values are set to a deterministic sample, and the window is borderless:
 
 ```bash
 src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App \
@@ -190,6 +190,17 @@ src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App \
 ```
 
 The same command works on the AOT publish output.
+
+## Pixel parity
+
+```bash
+./tools/pixel-parity.sh
+```
+
+Builds and captures the frozen scene in JIT and NativeAOT. Two runs of the same
+mode must be exactly identical; JIT vs AOT may differ only by the runtime-mode
+label (`JIT`/`AOT` badge and subtitle), within a documented pixel/RMSE
+allowance. See `docs/pixels.md`.
 
 ## Record and replay
 
@@ -219,6 +230,14 @@ Capturing the app's own window (no Screen Recording permission needed):
 
 ```bash
 src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App capture /tmp/pulse.png
+```
+
+Full gate:
+
+```bash
+./tools/check.sh          # JIT + NativeAOT self-check
+./tools/bench.sh          # JIT/AOT benchmark table
+./tools/pixel-parity.sh   # deterministic frozen-scene parity
 ```
 
 M0 check output (AOT, 2026-11-27):
