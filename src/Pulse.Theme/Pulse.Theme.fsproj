@@ -12,6 +12,9 @@
     <LibreWpfXsgResourceAssemblyName>PresentationFramework.Aero2</LibreWpfXsgResourceAssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Tokens.Generated.fs" />
+    <Compile Include="Tokens.fs" />
+    <Compile Include="SystemSettings.fs" />
     <Compile Include="Marker.fs" />
   </ItemGroup>
 </Project>

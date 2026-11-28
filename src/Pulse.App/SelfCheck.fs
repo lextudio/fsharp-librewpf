@@ -12,6 +12,7 @@ open System.Windows.Media
 open System.Windows.Threading
 open Pulse.App.Views
 open Pulse.Metrics
+open Pulse.Theme
 
 /// The M0 acceptance check. It runs after the dispatcher has presented the
 /// first frames, then asserts the pieces the F# XSG/AOT path must keep
@@ -59,6 +60,50 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
             check "frame graph rendered" (window.FrameGraph.RenderCount > 0)
             let expectedBadge =
                 if RuntimeFeature.IsDynamicCodeSupported then "JIT" else "AOT"
+
+            // Design tokens: appearance and accent switch the shared brushes in place, an unknown accent
+            // falls back to system blue, and the SF font names resolve (no silent fallback).
+            let originalAppearance = Tokens.currentAppearance ()
+            let originalAccent = Tokens.currentAccentIndex ()
+            let panelBrush = TokenBrushes.PanelBackground
+            Tokens.apply Appearance.Dark 4
+            let darkPanel = panelBrush.Color
+            let darkBlue = TokenBrushes.Accent.Color
+            Tokens.apply Appearance.Light 4
+            check "tokens appearance switch" (panelBrush.Color <> darkPanel && Object.ReferenceEquals(panelBrush, TokenBrushes.PanelBackground))
+            Tokens.apply Appearance.Dark 0
+            check "tokens accent switch" (TokenBrushes.Accent.Color <> darkBlue)
+            Tokens.apply Appearance.Dark 42
+            check "tokens unknown accent is blue" (TokenBrushes.Accent.Color = darkBlue && Tokens.currentAccentIndex () = 4)
+            Tokens.apply originalAppearance originalAccent
+
+            let settingsAppearance = SystemSettings.appearance ()
+            let settingsAccent = SystemSettings.accentIndex ()
+            // AppleLocale exists in the global domain of every macOS user, so a read that always
+            // returned Missing (broken P/Invoke) fails here instead of looking like "Light, blue".
+            let globalReadWorks =
+                match SystemSettings.read "AppleLocale" with
+                | SystemSettings.Text value -> value.Length > 0
+                | _ -> false
+
+            check "system settings read global domain" globalReadWorks
+            check "system settings readable" (
+                (settingsAppearance = Appearance.Light || settingsAppearance = Appearance.Dark)
+                && settingsAccent >= -1
+                && settingsAccent <= 6
+            )
+
+            let widthOf (family: string) =
+                let block = TextBlock(Text = "Hamburgefonstiv 0123456789", FontFamily = FontFamily(family), FontSize = 13.0)
+                block.Measure(Size(Double.PositiveInfinity, Double.PositiveInfinity))
+                block.DesiredSize.Width
+
+            let unknown = widthOf "Pulse Not A Font"
+            check "sf sans resolves" (abs (widthOf "System Font" - unknown) > 0.01)
+            check "sf mono resolves" (abs (widthOf ".SF NS Mono" - unknown) > 0.01)
+            // The shipped comma chains must resolve to their first entry, not to a later fallback.
+            check "font chain sans" (abs (widthOf Fonts.Sans - widthOf "System Font") < 0.01)
+            check "font chain mono" (abs (widthOf Fonts.Mono - widthOf ".SF NS Mono") < 0.01)
 
             check "runtime badge" (
                 window.BadgeValue.Text = expectedBadge

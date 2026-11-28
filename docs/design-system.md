@@ -169,16 +169,20 @@ by hand):
 
 - `Raised` = `PanelBackground` blended 6 % toward `Label`
   (lighter in Dark, darker in Light).
-- `OnAccent` = white or black, whichever has the higher contrast on `Accent`
-  (this is how macOS draws text on a selected control).
+- `OnAccent` = white or black, whichever has the higher contrast on `Accent`.
+  This is a deliberate deviation: macOS itself draws white text on a selected
+  control, but white fails 4.5:1 on most system accents (it picks black on blue,
+  for example), and the gate wins over the system look.
 - `AccentText` = `Accent` with its HSL lightness moved (darker in Light,
   lighter in Dark) in 2 % steps until it reaches 3:1 against `PanelBackground`
-  (large text: `Hero` ≥ 22 pt). If no lightness works, it falls back to `Label`.
+  (large text: `Hero`, 34 pt). If no lightness works, it falls back to `Label`.
 
-**Values are measured, not guessed.** Step 1 adds `tools/dump-system-colors.sh`,
-which resolves each role under both the Aqua and Dark Aqua appearances (a small
-script over `NSColor`) and writes the result into `Tokens.fs`. Hand-typed hex
-for a "system colour" is forbidden.
+**Values are measured, not guessed.** `tools/dump-system-colors.swift` resolves
+each role under both the Aqua and Dark Aqua appearances (a small script over
+`NSColor`); `tools/gen-tokens.py` turns that measurement (`tokens.system.json`)
+into `Tokens.Generated.fs`, applying the corrections and derivations above and
+failing on any contrast gate. `gen-tokens.py --check` (no Swift needed) runs in
+`tools/check-design.sh`. Hand-typed hex for a "system colour" is forbidden.
 
 ### Accent: read from the user's setting
 
@@ -320,16 +324,22 @@ for a "system colour" is forbidden.
 0. **Spikes (each a PASS/FAIL check; they decide the fallback, not the rules):**
    a. **Done (JIT).** `System Font` / `.SF NS Mono` resolve; SF family names and
       weights as in section 2, including gap G1. NativeAOT font discovery is
-      asserted by `check` in step 1.
+      asserted by `check` (`sf sans resolves`, `sf mono resolves`) in JIT and
+      NativeAOT.
    b. **PASS (JIT and NativeAOT).** `CFPreferences` P/Invoke reads
       `AppleAccentColor` (int; here 4 = blue), `AppleInterfaceStyle` (absent =
       Light) and `AppleHighlightColor`, and a re-read after
       `CFPreferencesSynchronize` sees a value changed by another process.
-   c. Live resource swap (`DynamicResource`) plus chart invalidation under XSG:
-      proven as the first gate of step 1; the named fallback (in-place `Color`
-      update on unfrozen brushes, section 4) is used if it fails.
-1. **Tokens:** `Tokens.fs`, measured system-colour tables, theme resources and
-   styles, `check-design.sh`, `check` assertions.
+   c. **PASS (JIT).** The in-place fallback of section 4 works under LibreWPF:
+      a shared, unfrozen `SolidColorBrush` whose `Color` is updated repaints a live
+      window (panel pixel 30,30,30 → 255,255,255 after `Tokens.apply`). Pulse uses
+      this path; `DynamicResource` swapping was not needed and is not used.
+
+1. **Tokens (done):** `Tokens.fs`, `SystemSettings.fs`, `tools/dump-system-colors.swift`
+   → `tokens.system.json` → `Tokens.Generated.fs` (`tools/gen-tokens.py`),
+   `tools/check-design.sh` (colour gates plus a literal ratchet with
+   `tools/design-baseline.txt`), and `check` assertions in JIT and NativeAOT.
+   Theme text styles come with the shell in step 2.
 2. **Shell:** toolbar row, segmented control, chips, appearance control, bottom
    bar, panel template.
 3. **Vitals** on the grid with the new panel anatomy.

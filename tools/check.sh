@@ -8,6 +8,7 @@ export SDKROOT="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}"
 
 cd "${repo}"
 ./tools/check-versions.sh
+./tools/check-design.sh
 
 # Always repack: the local SDK must reflect the current LibreWPF checkout, not
 # a feed left from an earlier iteration.
