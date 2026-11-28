@@ -167,6 +167,17 @@ the AOT publish and the known `agent/status` gap.
 
 ![DevFlow screenshot of the AOT build](docs/screenshots/vitals-aot-devflow.png)
 
+## Measure it
+
+```bash
+./tools/bench.sh
+```
+
+It packs the local SDK, runs the same Vitals scene in JIT and NativeAOT for
+`BENCH_SECONDS` (default 10), writes `artifacts/bench/{jit,aot}.json`, and
+prints a Markdown table. Use an active display; an occluded window reports
+startup-sized frame intervals.
+
 ## Verify
 
 ```bash

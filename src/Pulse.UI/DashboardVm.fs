@@ -23,6 +23,7 @@ type DashboardVm() =
     let mutable networkText = "network —"
     let mutable storageText = "storage —"
     let mutable pauseText = "LIVE"
+    let mutable proofText = "Runtime facts are collected after the first frame."
 
     member this.CpuText
         with get () = cpuText
@@ -121,6 +122,13 @@ type DashboardVm() =
             if not (String.Equals(pauseText, value, StringComparison.Ordinal)) then
                 pauseText <- value
                 this.OnPropertyChanged "PauseText"
+
+    member this.ProofText
+        with get () = proofText
+        and set value =
+            if not (String.Equals(proofText, value, StringComparison.Ordinal)) then
+                proofText <- value
+                this.OnPropertyChanged "ProofText"
 
     member this.Apply(snapshot: Snapshot) =
         let memory = snapshot.Memory

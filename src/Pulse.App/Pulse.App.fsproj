@@ -32,10 +32,12 @@
     <ProjectReference Include="../Pulse.Metrics/Pulse.Metrics.fsproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="StartupClock.fs" />
     <Compile Include="DashboardController.fs" />
     <Compile Include="MacWindowCapture.fs" />
     <Compile Include="Capture.fs" />
     <Compile Include="SelfCheck.fs" />
+    <Compile Include="Bench.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 </Project>

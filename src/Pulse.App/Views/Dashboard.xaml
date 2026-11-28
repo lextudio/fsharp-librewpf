@@ -36,6 +36,22 @@
       </StackPanel>
 
       <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock x:Name="VitalsTab"
+                   Text="1 VITALS"
+                   Background="Transparent"
+                   Padding="4,2"
+                   Margin="0,0,10,0"
+                   FontFamily="Menlo"
+                   FontSize="10"
+                   Foreground="{StaticResource PulseDim}" />
+        <TextBlock x:Name="ProofTab"
+                   Text="2 PROOF"
+                   Background="Transparent"
+                   Padding="4,2"
+                   Margin="0,0,14,0"
+                   FontFamily="Menlo"
+                   FontSize="10"
+                   Foreground="{StaticResource PulseDim}" />
         <Border Margin="0,0,12,0"
                 Padding="8,3"
                 Background="{StaticResource PulsePanel}"
@@ -61,7 +77,7 @@
       </StackPanel>
     </Grid>
 
-    <Grid Grid.Row="1">
+    <Grid x:Name="VitalsView" Grid.Row="1">
       <Grid.RowDefinitions>
         <RowDefinition Height="1.15*" />
         <RowDefinition Height="0.85*" />
@@ -218,6 +234,31 @@
                      Foreground="{StaticResource PulseDim}" />
           <TextBlock Text="{Binding StorageText}"
                      Margin="0,6,0,0"
+                     FontFamily="Menlo"
+                     FontSize="10"
+                     Foreground="{StaticResource PulseDim}" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Grid x:Name="ProofView" Grid.Row="1" Visibility="Collapsed">
+      <Border Padding="24"
+              Background="{StaticResource PulsePanel}"
+              BorderBrush="{StaticResource PulseBorder}"
+              BorderThickness="1"
+              CornerRadius="6">
+        <StackPanel>
+          <TextBlock Text="PROOF / RUNTIME FACTS"
+                     FontSize="11"
+                     Foreground="{StaticResource PulseDim}" />
+          <TextBlock Text="{Binding ProofText}"
+                     Margin="0,20,0,0"
+                     FontFamily="Menlo"
+                     FontSize="13"
+                     LineHeight="24"
+                     Foreground="{StaticResource PulseText}" />
+          <TextBlock Text="Press 1 for Vitals, 2 for Proof, Space to pause."
+                     Margin="0,26,0,0"
                      FontFamily="Menlo"
                      FontSize="10"
                      Foreground="{StaticResource PulseDim}" />

@@ -23,6 +23,8 @@ let private startDevFlow (app: System.Windows.Application) =
 
 [<EntryPoint; STAThread>]
 let main argv =
+    StartupClock.start ()
+
     // The XSG-compiled theme must be in the generated-resource registry before
     // the first Window asks SystemResources for Aero2.
     Pulse.Theme.Registration.register()
@@ -39,6 +41,18 @@ let main argv =
     match argv with
     | [| "check" |] -> SelfCheck.run app window controller
     | [| "capture"; path |] -> Capture.run app window path
+    | args when args.Length > 0 && args[0] = "bench" ->
+        let seconds =
+            let index = Array.IndexOf(args, "--seconds")
+
+            if index >= 0 && index + 1 < args.Length then
+                match Int32.TryParse args[index + 1] with
+                | true, value -> value
+                | _ -> 10
+            else
+                10
+
+        Bench.run app controller seconds (Array.contains "--json" args)
     | _ -> ()
 
     let exitCode = app.Run(window)

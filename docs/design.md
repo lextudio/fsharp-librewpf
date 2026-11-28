@@ -479,9 +479,11 @@ section requires.
 
 ### M4 — proof
 
-- `check`, `bench --json`, `capture`, replay/freeze.
-- Proof view and runtime facts.
-- JIT vs AOT table and pixel comparison.
+- [x] `check`, `bench --json`, `capture`.
+- [x] Proof view and runtime facts; `1`/`2` switches Vitals/Proof.
+- [x] `tools/bench.sh` JIT/AOT table.
+- [ ] Record/replay + `--freeze` screenshots.
+- [ ] Pixel comparison script and CI results.
 
 ### M5 — release
 

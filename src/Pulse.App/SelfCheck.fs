@@ -109,6 +109,22 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
                 if controller.Paused <> beforeRepeat then
                     controller.TogglePause()
 
+            controller.HandleKey(Key.D2, false) |> ignore
+            check "proof view" (window.ProofView.Visibility = Visibility.Visible && window.VitalsView.Visibility = Visibility.Collapsed)
+            controller.HandleKey(Key.D1, false) |> ignore
+            check "vitals view" (window.VitalsView.Visibility = Visibility.Visible && window.ProofView.Visibility = Visibility.Collapsed)
+            check "proof facts" (controller.Vm.ProofText.Contains("NativeAOT") && controller.Vm.ProofText.Contains("XSG"))
+
+            let click (element: UIElement) =
+                let args = MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                args.RoutedEvent <- UIElement.MouseLeftButtonUpEvent
+                element.RaiseEvent args
+
+            click window.ProofTab
+            check "proof tab" (window.ProofView.Visibility = Visibility.Visible && window.VitalsView.Visibility = Visibility.Collapsed)
+            click window.VitalsTab
+            check "vitals tab" (window.VitalsView.Visibility = Visibility.Visible && window.ProofView.Visibility = Visibility.Collapsed)
+
             let beforePause = controller.Vm.PauseText
             let samplesAtPause = controller.SampleCount
             let renderTicksAtPause = controller.RenderTicks

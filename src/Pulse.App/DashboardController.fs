@@ -3,6 +3,7 @@ namespace Pulse.App
 open System
 open System.Diagnostics
 open System.Globalization
+open System.IO
 open System.Runtime.CompilerServices
 open System.Runtime.InteropServices
 open System.Windows
@@ -13,6 +14,15 @@ open Pulse.Metrics
 open Pulse.UI
 open Pulse.App.Views
 
+type BenchmarkStats =
+    { P50: float
+      P95: float
+      P99: float
+      Fps: float
+      Dropped: int
+      Seconds: float
+      Frames: int }
+
 /// Imperative glue between the sampler and the XAML shell. The render tick,
 /// not a DispatcherTimer, drives both sampling and the frame meter: changes
 /// made here are part of the frame that is about to be presented.
@@ -21,10 +31,15 @@ type DashboardController(window: Dashboard) =
     let reader = MetricsReader()
     let history = ResizeArray<float>()
     let frameHistory = ResizeArray<float>()
-    let startup = Stopwatch.StartNew()
+    let benchHistory = ResizeArray<float>()
     let mutable frames = 0
     let mutable renderTicks = 0
     let mutable dropped = 0
+    let mutable frameP50 = 0.0
+    let mutable frameP95 = 0.0
+    let mutable frameP99 = 0.0
+    let mutable fpsValue = 0.0
+    let mutable benchmarking = false
     let mutable firstFrame = true
     let mutable frameElapsed = 0.0
     let mutable scroll = 0.0
@@ -41,12 +56,55 @@ type DashboardController(window: Dashboard) =
 
     let badge = if RuntimeFeature.IsDynamicCodeSupported then "JIT" else "AOT"
 
+    let rebuildProof () =
+        let aot =
+            if RuntimeFeature.IsDynamicCodeSupported then "no (JIT)"
+            else "yes (JIT disabled)"
+
+        let rss =
+            match lastSnapshot with
+            | Some snapshot -> Format.bytes snapshot.ProcessRssBytes
+            | None -> "—"
+
+        let binary =
+            match Environment.ProcessPath with
+            | null -> "—"
+            | path ->
+                try
+                    let file = FileInfo(path)
+                    Format.bytes (int64 file.Length * 1L<B>)
+                with _ ->
+                    "—"
+
+        let version =
+            match typeof<Dashboard>.Assembly.GetName().Version with
+            | null -> "—"
+            | value -> value.ToString()
+
+        let startupText =
+            if firstFrame then "—"
+            else String.Format(CultureInfo.InvariantCulture, "{0:F0} ms", StartupClock.elapsedMilliseconds ())
+
+        vm.ProofText <-
+            String.Format(
+                CultureInfo.InvariantCulture,
+                "NativeAOT     {0}\nXAML          XSG compiled, early-bound bindings\nTheme         Aero2 micro-theme (XSG)\nRenderer      {1}\nArchitecture  {2}\nVersion       {3}\nStartup       {4}\nWorking set   {5}\nBinary        {6}",
+                aot,
+                renderer,
+                RuntimeInformation.ProcessArchitecture,
+                version,
+                startupText,
+                rss,
+                binary
+            )
+
     let sample () =
         try
             samples <- samples + 1
             let snapshot = reader.Read()
             lastSnapshot <- Some snapshot
             vm.Apply snapshot
+            rebuildProof ()
 
             if history.Count = 0 then
                 // A flat line is better than an empty chart while the first
@@ -95,52 +153,62 @@ type DashboardController(window: Dashboard) =
 
             if paused then
                 ()
+            elif firstFrame then
+                firstFrame <- false
+                StartupClock.stop ()
+                vm.StartupText <- String.Format(CultureInfo.InvariantCulture, "startup {0:F0} ms", StartupClock.elapsedMilliseconds ())
+                rebuildProof ()
+                frameElapsed <- 0.0
+                scroll <- 0.0
             else
-              renderTicks <- renderTicks + 1
-              frames <- frames + 1
-              frameElapsed <- frameElapsed + elapsed
-              scroll <- scroll + elapsed
+                renderTicks <- renderTicks + 1
+                frames <- frames + 1
+                frameElapsed <- frameElapsed + elapsed
+                scroll <- scroll + elapsed
 
-              if firstFrame then
-                  firstFrame <- false
-                  vm.StartupText <- String.Format(CultureInfo.InvariantCulture, "startup {0:F0} ms", startup.Elapsed.TotalMilliseconds)
+                let elapsedMs = elapsed * 1000.0
+                if elapsedMs > 25.0 then
+                    dropped <- dropped + 1
 
-              let elapsedMs = elapsed * 1000.0
-              if elapsedMs > 25.0 then
-                  dropped <- dropped + 1
+                frameHistory.Add elapsedMs
 
-              frameHistory.Add elapsedMs
+                if benchmarking then
+                    benchHistory.Add elapsedMs
 
-              while frameHistory.Count > 120 do
-                  frameHistory.RemoveAt 0
+                while frameHistory.Count > 120 do
+                    frameHistory.RemoveAt 0
 
-              window.FrameGraph.SetValues(frameHistory.ToArray())
+                window.FrameGraph.SetValues(frameHistory.ToArray())
 
-              if frameElapsed >= 1.0 then
-                  sample ()
-                  scroll <- 0.0
+                if frameElapsed >= 1.0 then
+                    sample ()
+                    scroll <- 0.0
 
-                  let sorted = frameHistory |> Seq.sort |> Seq.toArray
+                    let sorted = frameHistory |> Seq.sort |> Seq.toArray
 
-                  let percentile p =
-                      if sorted.Length = 0 then 0.0
-                      else sorted[int (Math.Round(p * float (sorted.Length - 1)))]
+                    let percentile p =
+                        if sorted.Length = 0 then 0.0
+                        else sorted[int (Math.Round(p * float (sorted.Length - 1)))]
 
-                  vm.FpsText <- String.Format(CultureInfo.InvariantCulture, "{0:F1} fps", float frames / frameElapsed)
-                  vm.FrameText <-
-                      String.Format(
-                          CultureInfo.InvariantCulture,
-                          "p50 {0:F1}  p95 {1:F1}  p99 {2:F1} ms  ·  {3} dropped",
-                          percentile 0.50,
-                          percentile 0.95,
-                          percentile 0.99,
-                          dropped
-                      )
+                    fpsValue <- float frames / frameElapsed
+                    frameP50 <- percentile 0.50
+                    frameP95 <- percentile 0.95
+                    frameP99 <- percentile 0.99
+                    vm.FpsText <- String.Format(CultureInfo.InvariantCulture, "{0:F1} fps", fpsValue)
+                    vm.FrameText <-
+                        String.Format(
+                            CultureInfo.InvariantCulture,
+                            "p50 {0:F1}  p95 {1:F1}  p99 {2:F1} ms  ·  {3} dropped",
+                            frameP50,
+                            frameP95,
+                            frameP99,
+                            dropped
+                        )
 
-                  frames <- 0
-                  frameElapsed <- 0.0
+                    frames <- 0
+                    frameElapsed <- 0.0
 
-              window.Trace.Scroll <- scroll)
+            window.Trace.Scroll <- scroll)
     let togglePause () =
         paused <- not paused
         vm.PauseText <- if paused then "PAUSED" else "LIVE"
@@ -151,9 +219,23 @@ type DashboardController(window: Dashboard) =
         else
             window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, breathe)
 
+    let showVitals () =
+        window.VitalsView.Visibility <- Visibility.Visible
+        window.ProofView.Visibility <- Visibility.Collapsed
+
+    let showProof () =
+        window.VitalsView.Visibility <- Visibility.Collapsed
+        window.ProofView.Visibility <- Visibility.Visible
+
     let handleKey (key: Key) (isRepeat: bool) =
         if key = Key.Space && not isRepeat then
             togglePause ()
+            true
+        elif key = Key.D1 || key = Key.NumPad1 then
+            showVitals ()
+            true
+        elif key = Key.D2 || key = Key.NumPad2 then
+            showProof ()
             true
         else
             false
@@ -181,6 +263,11 @@ type DashboardController(window: Dashboard) =
 
         CompositionTarget.Rendering.AddHandler onRender
         window.KeyDown.Add onKey
+        window.VitalsTab.MouseLeftButtonUp.Add(fun _ -> showVitals ())
+        window.ProofTab.MouseLeftButtonUp.Add(fun _ -> showProof ())
+        window.VitalsTab.Cursor <- Cursors.Hand
+        window.ProofTab.Cursor <- Cursors.Hand
+        rebuildProof ()
 
         window.Closed.Add(fun _ ->
             CompositionTarget.Rendering.RemoveHandler onRender)
@@ -194,5 +281,33 @@ type DashboardController(window: Dashboard) =
     member _.RenderTicks = renderTicks
     member _.FrameCount = frameHistory.Count
     member _.Scroll = scroll
+    member _.FrameP50 = frameP50
+    member _.FrameP95 = frameP95
+    member _.FrameP99 = frameP99
+    member _.Fps = fpsValue
+    member _.DroppedFrames = dropped
+    member _.StartupMilliseconds = if firstFrame then 0.0 else StartupClock.elapsedMilliseconds ()
+    member _.RendererName = renderer
+
+    member _.StartBenchmark() =
+        benchHistory.Clear()
+        benchmarking <- true
+
+    member _.BenchmarkStats() =
+        let sorted = benchHistory |> Seq.sort |> Seq.toArray
+        let totalMs = benchHistory |> Seq.sum
+        let seconds = totalMs / 1000.0
+
+        let percentile p =
+            if sorted.Length = 0 then 0.0
+            else sorted[int (Math.Round(p * float (sorted.Length - 1)))]
+
+        { P50 = percentile 0.50
+          P95 = percentile 0.95
+          P99 = percentile 0.99
+          Fps = if seconds > 0.0 then float sorted.Length / seconds else 0.0
+          Dropped = benchHistory |> Seq.filter (fun ms -> ms > 25.0) |> Seq.length
+          Seconds = seconds
+          Frames = sorted.Length }
     member _.TogglePause() = togglePause ()
     member _.HandleKey(key: Key, isRepeat: bool) = handleKey key isRepeat
