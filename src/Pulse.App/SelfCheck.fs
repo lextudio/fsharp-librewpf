@@ -5,6 +5,9 @@ open System.Globalization
 open System.IO
 open System.Runtime.CompilerServices
 open System.Windows
+open System.Windows.Automation
+open System.Windows.Automation.Peers
+open System.Windows.Automation.Provider
 open System.Windows.Controls
 open System.Windows.Data
 open System.Windows.Input
@@ -257,6 +260,24 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
                 other.RoutedEvent <- Keyboard.KeyDownEvent
                 window.ViewSwitch.RaiseEvent other
                 check "segmented leaves other keys unhandled" (not other.Handled && window.ViewSwitch.SelectedIndex = 0)
+            match UIElementAutomationPeer.CreatePeerForElement window.ViewSwitch with
+            | null -> check "segmented automation peer" false
+            | peer ->
+                check "segmented automation peer role" (
+                    peer.GetAutomationControlType() = AutomationControlType.Custom
+                    && peer.GetClassName() = "SegmentedControl"
+                    && peer.GetLocalizedControlType() = "segmented control"
+                    && peer.IsKeyboardFocusable()
+                )
+                match peer.GetPattern PatternInterface.Value with
+                | :? IValueProvider as value ->
+                    check "segmented value reads the selection" (value.Value = "Vitals" && not value.IsReadOnly)
+                    value.SetValue "Silicon"
+                    check "segmented value sets by label" (window.ViewSwitch.SelectedIndex = 1)
+                    let rejected = try value.SetValue "Nope"; false with :? ArgumentException -> true
+                    check "segmented value rejects an unknown label" (rejected && window.ViewSwitch.SelectedIndex = 1)
+                    window.ViewSwitch.Select 0
+                | _ -> check "segmented value pattern" false
             check "segmented has an accessible name" (System.Windows.Automation.AutomationProperties.GetName window.ViewSwitch = "Vitals, Silicon, Proof")
             check "segmented is a tab stop" (window.ViewSwitch.Focusable && KeyboardNavigation.GetIsTabStop window.ViewSwitch)
             check "vitals tab" (

@@ -3,9 +3,33 @@ namespace Pulse.UI
 open System
 open System.Windows
 open System.Windows.Automation
+open System.Windows.Automation.Peers
+open System.Windows.Automation.Provider
 open System.Windows.Input
 open System.Windows.Media
 open Pulse.Theme
+
+/// The selected label exposed as a value: assistive technology reads it and can set it by label.
+/// The control has no item peers, so it is a custom control with the Value pattern rather than a
+/// selection container it could not honestly describe.
+type SegmentedControlAutomationPeer(owner: FrameworkElement, read: unit -> string, write: string -> bool) =
+    inherit FrameworkElementAutomationPeer(owner)
+
+    override _.GetAutomationControlTypeCore() = AutomationControlType.Custom
+    override _.GetLocalizedControlTypeCore() = "segmented control"
+    override _.GetClassNameCore() = "SegmentedControl"
+    override _.IsKeyboardFocusableCore() = true
+
+    override this.GetPattern(pattern: PatternInterface) =
+        if pattern = PatternInterface.Value then box this else base.GetPattern pattern
+
+    interface IValueProvider with
+        member _.Value = read ()
+        member _.IsReadOnly = false
+
+        member _.SetValue(value: string) =
+            if not (write value) then
+                raise (ArgumentException("No segment is labelled that way.", nameof value))
 
 /// A macOS-style segmented control: a raised track, the selected segment filled with the accent
 /// and labelled with OnAccent, the others in SecondaryLabel. Labels are set as "A|B|C".
@@ -16,6 +40,7 @@ type SegmentedControl() as this =
     let mutable labels: string[] = Array.empty<string>
     let mutable selected = 0
     let mutable renders = 0
+    let mutable showFocusRing = false
 
     do
         this.Cursor <- Cursors.Hand
@@ -32,6 +57,14 @@ type SegmentedControl() as this =
     member _.SelectionChanged = selectionChanged.Publish
 
     member _.RenderCount = renders
+
+    /// Draws the keyboard focus ring without keyboard focus (captures and design review).
+    member this.ShowFocusRing
+        with get () = showFocusRing
+        and set (value: bool) =
+            if value <> showFocusRing then
+                showFocusRing <- value
+                this.InvalidateVisual()
 
     member this.Labels
         with get () = String.Join("|", labels)
@@ -101,11 +134,22 @@ type SegmentedControl() as this =
                 left <- left + widths[index]
 
             // The keyboard focus ring; a mouse click never focuses the control, as in AppKit.
-            if this.IsKeyboardFocused then
+            if this.IsKeyboardFocused || showFocusRing then
                 // The stroke is centred on its rectangle, so inset by half of it to keep the ring inside.
                 let ring = Space.S4 / 2.0
                 let inset = ring / 2.0
                 dc.DrawRoundedRectangle(null, Ink.pen roles.Accent ring, Rect(inset, inset, width - ring, height - ring), Radius.Sm, Radius.Sm)
+
+    override this.OnCreateAutomationPeer() =
+        SegmentedControlAutomationPeer(
+            this,
+            (fun () -> if selected >= 0 && selected < labels.Length then labels[selected] else String.Empty),
+            fun value ->
+                match Array.tryFindIndex ((=) value) labels with
+                | Some index -> this.Select index; true
+                | None -> false
+        )
+        :> AutomationPeer
 
     override this.OnGotKeyboardFocus(e: KeyboardFocusChangedEventArgs) =
         this.InvalidateVisual()

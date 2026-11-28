@@ -95,6 +95,7 @@ let main argv =
     | args when args.Length >= 2 && args[0] = "capture" ->
         let freeze = Array.contains "--freeze" args
         let view = argValue "--view" |> Option.defaultValue "vitals"
+        window.ViewSwitch.ShowFocusRing <- Array.contains "--focus" args
         Capture.run app window controller args[1] freeze view
     | args when args.Length > 0 && args[0] = "bench" ->
         Bench.run app controller (parseSeconds 10) (Array.contains "--json" args)

@@ -31,6 +31,7 @@ mkdir -p "${out}"
 jit="src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App"
 "${jit}" capture "${out}/jit.png" --freeze
 "${jit}" capture "${out}/jit2.png" --freeze
+"${jit}" capture "${out}/jit-focus.png" --freeze --focus
 
 "${dotnet}" publish src/Pulse.App/Pulse.App.fsproj \
     -c Release -r osx-arm64 -p:PublishAot=true -v:minimal
@@ -120,6 +121,28 @@ if ! awk -v value="${diff}" -v limit="${max_diff}" 'BEGIN { exit !(value <= limi
     magick "${out}/jit.png" "${out}/aot.png" \
         -compose difference -composite -alpha off \
         -threshold 2% -trim -format 'difference bbox: %wx%h+%X+%Y\n' info: >&2 || true
+    exit 1
+fi
+
+# The keyboard focus ring: forced on with --focus, it must change some pixels, only a few of
+# them, and only inside the toolbar (the top fifth of the image).
+focus_max="${PIXEL_FOCUS_MAX:-4000}"
+focus="$(pixels "${out}/jit.png" "${out}/jit-focus.png")"
+read -r width height <<< "${jit_size}"
+focus_box="$(magick "${out}/jit.png" "${out}/jit-focus.png" \
+    -compose difference -composite -alpha off -threshold 2% -trim \
+    -format '%h %Y' info: 2>/dev/null || true)"
+read -r box_height box_top <<< "${focus_box}"
+echo "focus ring differing pixels: ${focus} (1..${focus_max}), box height ${box_height:-?}, top ${box_top:-?}"
+
+if ! awk -v value="${focus}" -v limit="${focus_max}" 'BEGIN { exit !(value >= 1 && value <= limit) }'; then
+    echo "FAIL: the focus ring changed ${focus} pixels" >&2
+    exit 1
+fi
+
+if [ -z "${box_height:-}" ] || ! awk -v h="${box_height}" -v y="${box_top}" -v total="${height}" \
+    'BEGIN { exit !(y + h <= total / 5) }'; then
+    echo "FAIL: the focus ring changed pixels outside the toolbar" >&2
     exit 1
 fi
 

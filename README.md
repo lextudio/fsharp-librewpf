@@ -76,7 +76,8 @@ bar at the bottom.
 - **Proof**: runtime facts and the self-check, including the AOT verdict.
 
 Keys: `1` / `2` / `3` switch views, `Tab` to a switch then arrows / Home / End move it,
-`Space` pauses. The appearance follows the system by default; your choice is saved in
+`Space` pauses. The switches are custom controls with the Value pattern (read the selected
+label, set it by label) and an accessible name. The appearance follows the system by default; your choice is saved in
 `~/Library/Application Support/Pulse/settings.json`, and the system accent colour and
 appearance are re-read on every sensor sample, so changing them while Pulse runs recolours
 the app.
@@ -193,7 +194,10 @@ src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App \
   capture docs/screenshots/silicon-frozen.png --freeze --view silicon
 ```
 
-`--view vitals|silicon|proof` selects the view (default Vitals). The same
+`--view vitals|silicon|proof` selects the view (default Vitals). `--focus` forces the keyboard
+focus ring on the view switch so it can be captured and gated:
+
+![Keyboard focus ring on the view switch](docs/screenshots/vitals-focus-frozen.png) The same
 command works on the AOT publish output.
 
 ## Pixel parity
@@ -205,7 +209,8 @@ command works on the AOT publish output.
 Builds and captures the frozen scene in JIT and NativeAOT. Two runs of the same
 mode must be exactly identical; JIT vs AOT may differ only by the runtime-mode
 label (`JIT`/`AOT` badge and subtitle), within a documented pixel/RMSE
-allowance. See `docs/pixels.md`.
+allowance. The same script also captures the frozen scene with the focus ring forced on and
+requires it to change a few pixels, all inside the toolbar. See `docs/pixels.md`.
 
 ## Record and replay
 
