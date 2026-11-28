@@ -60,7 +60,7 @@ Pulse uses six, named for their job, each mapped to a HIG style:
 | `Metric` | Title 1 22 / 26 | SF Mono | Regular | `Label` | panel primary value |
 | `Body` | Body 13 / 16 | SF Pro | Regular | `Label` | prose, Proof values |
 | `Subhead` | Subheadline 11 / 14 | SF Pro | Regular | `SecondaryLabel` | secondary readouts, sub-lines |
-| `PanelTitle` | Subheadline 11 / 14 | SF Pro | Regular (Semibold after G1) | `SecondaryLabel` | panel titles |
+| `PanelTitle` | Subheadline 11 / 14 | SF Pro | Regular (Semibold once G1 ships) | `SecondaryLabel` | panel titles |
 | `Caption` | Caption 1 10 / 13 | SF Mono | Regular | `SecondaryLabel` | axes, thresholds, in-chart text |
 
 ### Font resolution (spike 0a, measured on this machine, JIT)
@@ -77,14 +77,30 @@ in the font file, so the usual macOS names do not work:
 Tokens therefore use the family chains `System Font, Helvetica Neue` and
 `.SF NS Mono, Menlo` (`Menlo` is the verified-good mono fallback).
 
-**Gap G1 — no weight axis.** SF Pro and SF Mono ship as variable fonts, and
-LibreWPF currently renders Light/Regular/Semibold/Bold identically (widths and
-glyphs are the same); Helvetica Neue and Menlo do have real weights. Until G1
-is fixed in LibreWPF/ProGPU (variable `wght` axis for system fonts), Pulse
-**uses Regular only**: hierarchy comes from size, tone (`Label` →
-`SecondaryLabel`) and family, never from bold. This is why
-`PanelTitle` is not semibold below. Emphasised weights in the HIG table are
-documented for when G1 lands; they are not used now.
+**Gap G1 — no weight axis (fixed in LibreWPF, not yet released).** SF Pro and SF
+Mono ship as variable fonts, and the published LibreWPF closure renders Light,
+Regular, Semibold, Bold identically (widths and glyphs are the same); Helvetica
+Neue and Menlo do have real weights.
+
+The fix exists in the local LibreWPF checkout (`26561b925`, unpushed): the
+portable text pipeline works from font bytes, so each requested weight of a
+variable TrueType font is generated once as a static font file (outlines and
+advances from the managed variation engine), cached under
+`~/Library/Caches/LibreWPF/FontInstances`, and exposed as an ordinary face
+through both face-selection paths (`GetFirstMatchingFont` and the text
+formatter's `MapGlyphTypeface`). Measured: SF Pro, SF Mono and SF Rounded render
+distinct Light, Regular, Semibold, Bold and Black, and text widths grow with
+weight; a blocked cache directory falls back to the default instance without
+failing text. First use of a weight costs about 0.2–1.3 s, then it is cached.
+Limits: kerning (GPOS) stays at the default instance, other axes (`opsz`,
+`wdth`) stay at their defaults, and weights snap to 100–900 in steps of 100.
+
+Until a published LibreWPF contains that commit, **Pulse uses Regular only**:
+hierarchy comes from size, tone (`Label` → `SecondaryLabel`) and family. An
+overlay build (`openavalon/dev-overlay.sh`) can show weights in a JIT build, but
+the NativeAOT publish cannot be overlaid, so weights must not ship in a view
+that the JIT/AOT pixel gate compares. When the closure is bumped, `PanelTitle`
+becomes Semibold and `Tokens` gains the emphasised weights from the HIG table.
 
 Rules:
 
@@ -328,7 +344,7 @@ for a "system colour" is forbidden.
 2. Numerals are SF Mono (`.SF NS Mono`, fallback Menlo): deterministic digits.
 3. The toolbar is a custom row that mimics a Mac toolbar; a native `NSToolbar`
    bridge is later work.
-4. **G1** (above): SF variable weight axis is not applied; Regular only.
+4. **G1** (above): fixed locally in LibreWPF, waiting for a published closure; Regular only until then.
 5. **G2:** `AppleInterfaceStyle` change is polled (activation + 1 Hz), not
    observed through `AppleInterfaceThemeChangedNotification`.
 
