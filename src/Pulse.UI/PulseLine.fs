@@ -22,6 +22,16 @@ type PulseLine() as this =
     let mutable hoverLabel: (string * Color * FormattedText) option = None
     let mutable renders = 0
 
+    // The geometry only depends on the data and the size, not on the scroll offset, so it is built
+    // once per data set and drawn translated: a new geometry every frame made the renderer
+    // re-rasterize three paths per chart per frame, which dominated the frame time.
+    let mutable geometryValues: float[] = null
+    let mutable geometryWidth = 0.0
+    let mutable geometryHeight = 0.0
+    let mutable geometryMaximum = 0.0
+    let mutable areaGeometry: StreamGeometry = null
+    let mutable lineGeometry: StreamGeometry = null
+
     do
         this.ClipToBounds <- true
         this.SnapsToDevicePixels <- true
@@ -99,33 +109,57 @@ type PulseLine() as this =
                     let value = max 0.0 (min maximum values[index])
                     bottom - value / maximum * plotHeight
 
-                let area = StreamGeometry()
+                if not (obj.ReferenceEquals(geometryValues, values))
+                   || geometryWidth <> width
+                   || geometryHeight <> height
+                   || geometryMaximum <> maximum then
+                    let xFlat index = float index * step
 
-                do
-                    use context = area.Open()
-                    context.BeginFigure(Point(xAt 0, height), true, true)
+                    let area = StreamGeometry()
 
-                    for index in 0 .. last do
-                        context.LineTo(Point(xAt index, yAt index), true, false)
+                    do
+                        use context = area.Open()
+                        context.BeginFigure(Point(xFlat 0, height), true, true)
 
-                    context.LineTo(Point(xAt last, height), true, false)
+                        for index in 0 .. last do
+                            context.LineTo(Point(xFlat index, yAt index), true, false)
 
-                let line = StreamGeometry()
+                        context.LineTo(Point(xFlat last, height), true, false)
 
-                do
-                    use context = line.Open()
-                    context.BeginFigure(Point(xAt 0, yAt 0), false, false)
+                    let line = StreamGeometry()
 
-                    for index in 1 .. last do
-                        context.LineTo(Point(xAt index, yAt index), true, false)
+                    do
+                        use context = line.Open()
+                        context.BeginFigure(Point(xFlat 0, yAt 0), false, false)
+
+                        for index in 1 .. last do
+                            context.LineTo(Point(xFlat index, yAt index), true, false)
+
+                    area.Freeze()
+                    line.Freeze()
+                    areaGeometry <- area
+                    lineGeometry <- line
+                    geometryValues <- values
+                    geometryWidth <- width
+                    geometryHeight <- height
+                    geometryMaximum <- maximum
 
                 if not (Double.IsNaN threshold) then
                     let thresholdY = bottom - max 0.0 (min maximum threshold) / maximum * plotHeight
                     dc.DrawLine(Ink.pen roles.Warn 1.0, Point(0.0, thresholdY), Point(width, thresholdY))
 
-                dc.DrawGeometry(Ink.fade roles.Accent, null, area)
-                dc.DrawGeometry(null, Ink.pen (Ink.withAlpha roles.Accent Ink.Alpha.A25) 6.0, line)
-                dc.DrawGeometry(null, Ink.pen roles.Accent 1.6, line)
+                // Scrolling is a translation of the cached geometry; no scroll draws it untransformed.
+                let scrolled = scroll <> 0.0
+
+                if scrolled then
+                    dc.PushTransform(TranslateTransform(-scroll * step, 0.0))
+
+                dc.DrawGeometry(Ink.fade roles.Accent, null, areaGeometry)
+                dc.DrawGeometry(null, Ink.pen (Ink.withAlpha roles.Accent Ink.Alpha.A25) 6.0, lineGeometry)
+                dc.DrawGeometry(null, Ink.pen roles.Accent 1.6, lineGeometry)
+
+                if scrolled then
+                    dc.Pop()
 
                 let lastY = yAt last
                 let lastX = max 3.0 (min (width - 3.0) (xAt last))

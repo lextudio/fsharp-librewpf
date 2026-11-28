@@ -43,6 +43,7 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
     let mutable benchmarking = false
     let mutable firstFrame = true
     let mutable frameElapsed = 0.0
+    let mutable frameGraphElapsed = 0.0
     let mutable scroll = 0.0
     let mutable paused = false
     let mutable lastFrame = Stopwatch.GetTimestamp()
@@ -201,7 +202,13 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
                 while frameHistory.Count > 120 do
                     frameHistory.RemoveAt 0
 
-                window.FrameGraph.SetValues(frameHistory.ToArray())
+                // The frame graph shows the last 120 frames; refreshing it ten times a second reads the same
+                // and spares the renderer a new 120-point path every frame.
+                frameGraphElapsed <- frameGraphElapsed + elapsed
+
+                if frameGraphElapsed >= 0.1 then
+                    window.FrameGraph.SetValues(frameHistory.ToArray())
+                    frameGraphElapsed <- 0.0
 
                 if frameElapsed >= 1.0 then
                     sample ()
