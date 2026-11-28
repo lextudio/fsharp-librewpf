@@ -2,6 +2,7 @@ namespace Pulse.UI
 
 open System
 open System.Windows
+open System.Windows.Automation
 open System.Windows.Input
 open System.Windows.Media
 open Pulse.Theme
@@ -18,7 +19,7 @@ type SegmentedControl() as this =
 
     do
         this.Cursor <- Cursors.Hand
-        this.Focusable <- false
+        this.Focusable <- true
 
     let segmentWidths (pixelsPerDip: float) =
         let roles = Tokens.current ()
@@ -36,6 +37,7 @@ type SegmentedControl() as this =
         with get () = String.Join("|", labels)
         and set (value: string) =
             labels <- if String.IsNullOrEmpty value then Array.empty<string> else value.Split '|'
+            AutomationProperties.SetName(this, String.Join(", ", labels))
             this.InvalidateMeasure()
             this.InvalidateVisual()
 
@@ -47,6 +49,20 @@ type SegmentedControl() as this =
             if next <> selected then
                 selected <- next
                 this.InvalidateVisual()
+
+    /// Moves the selection for a navigation key (arrows, Home, End), as a keyboard user would.
+    /// Returns true when the key is one the control handles.
+    member this.HandleKey(key: Key) =
+        let last = labels.Length - 1
+
+        match key with
+        | Key.Left
+        | Key.Up -> this.Select(max 0 (selected - 1)); last >= 0
+        | Key.Right
+        | Key.Down -> this.Select(min last (selected + 1)); last >= 0
+        | Key.Home -> this.Select 0; last >= 0
+        | Key.End -> this.Select last; last >= 0
+        | _ -> false
 
     /// Selects a segment as a user click would, raising SelectionChanged.
     member this.Select(index: int) =
@@ -83,6 +99,27 @@ type SegmentedControl() as this =
 
                 dc.DrawText(text, Point(segment.X + (segment.Width - text.Width) / 2.0, segment.Y + (segment.Height - text.Height) / 2.0))
                 left <- left + widths[index]
+
+            // The keyboard focus ring; a mouse click never focuses the control, as in AppKit.
+            if this.IsKeyboardFocused then
+                // The stroke is centred on its rectangle, so inset by half of it to keep the ring inside.
+                let ring = Space.S4 / 2.0
+                let inset = ring / 2.0
+                dc.DrawRoundedRectangle(null, Ink.pen roles.Accent ring, Rect(inset, inset, width - ring, height - ring), Radius.Sm, Radius.Sm)
+
+    override this.OnGotKeyboardFocus(e: KeyboardFocusChangedEventArgs) =
+        this.InvalidateVisual()
+        base.OnGotKeyboardFocus e
+
+    override this.OnLostKeyboardFocus(e: KeyboardFocusChangedEventArgs) =
+        this.InvalidateVisual()
+        base.OnLostKeyboardFocus e
+
+    override this.OnKeyDown(e: KeyEventArgs) =
+        if this.HandleKey e.Key then
+            e.Handled <- true
+
+        base.OnKeyDown e
 
     override this.OnMouseLeftButtonUp(e: MouseButtonEventArgs) =
         let pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip

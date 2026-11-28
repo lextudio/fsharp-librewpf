@@ -234,6 +234,31 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
                 && window.SiliconView.Visibility = Visibility.Collapsed
             )
             window.ViewSwitch.Select 0
+            window.ViewSwitch.HandleKey Key.Right |> ignore
+            check "segmented right arrow" (window.ViewSwitch.SelectedIndex = 1 && window.SiliconView.Visibility = Visibility.Visible)
+            window.ViewSwitch.HandleKey Key.End |> ignore
+            check "segmented end" (window.ViewSwitch.SelectedIndex = 2)
+            window.ViewSwitch.HandleKey Key.Right |> ignore
+            check "segmented right clamps" (window.ViewSwitch.SelectedIndex = 2)
+            window.ViewSwitch.HandleKey Key.Home |> ignore
+            check "segmented home" (window.ViewSwitch.SelectedIndex = 0)
+            window.ViewSwitch.HandleKey Key.Left |> ignore
+            check "segmented left clamps" (window.ViewSwitch.SelectedIndex = 0)
+            check "segmented ignores other keys" (not (window.ViewSwitch.HandleKey Key.A))
+            match PresentationSource.FromVisual window.ViewSwitch with
+            | null -> check "segmented key routes to the control" false
+            | source ->
+                let args = KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Right)
+                args.RoutedEvent <- Keyboard.KeyDownEvent
+                window.ViewSwitch.RaiseEvent args
+                check "segmented key routes to the control" (window.ViewSwitch.SelectedIndex = 1 && args.Handled)
+                window.ViewSwitch.Select 0
+                let other = KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.A)
+                other.RoutedEvent <- Keyboard.KeyDownEvent
+                window.ViewSwitch.RaiseEvent other
+                check "segmented leaves other keys unhandled" (not other.Handled && window.ViewSwitch.SelectedIndex = 0)
+            check "segmented has an accessible name" (System.Windows.Automation.AutomationProperties.GetName window.ViewSwitch = "Vitals, Silicon, Proof")
+            check "segmented is a tab stop" (window.ViewSwitch.Focusable && KeyboardNavigation.GetIsTabStop window.ViewSwitch)
             check "vitals tab" (
                 window.VitalsView.Visibility = Visibility.Visible
                 && window.ProofView.Visibility = Visibility.Collapsed
