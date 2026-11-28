@@ -310,3 +310,6 @@ type MetricsReader() =
           Load5 = load[1]
           Load15 = load[2]
           ProcessRssBytes = rss }
+
+    interface IMetricsSource with
+        member this.Read() = this.Read()

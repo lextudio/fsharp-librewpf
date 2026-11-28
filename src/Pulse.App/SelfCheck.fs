@@ -2,6 +2,7 @@ module Pulse.App.SelfCheck
 
 open System
 open System.Globalization
+open System.IO
 open System.Runtime.CompilerServices
 open System.Windows
 open System.Windows.Controls
@@ -108,6 +109,34 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
 
                 if controller.Paused <> beforeRepeat then
                     controller.TogglePause()
+
+            let roundTrip =
+                { CapturedAt = DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero)
+                  Cpu = { Total = 42.0<pct>; PerCore = [| 10.0<pct>; 20.0<pct>; 30.0<pct> |] }
+                  Topology = { PerformanceCores = 2; EfficiencyCores = 1 }
+                  Memory = { TotalBytes = 16L<B>; FreeBytes = 1L<B>; ActiveBytes = 2L<B>; InactiveBytes = 3L<B>; WiredBytes = 4L<B>; CompressedBytes = 5L<B> }
+                  Network = { ReceiveBytesPerSecond = 12.5; TransmitBytesPerSecond = 2.5; InterfaceCount = 2 }
+                  Storage = { TotalBytes = 100L<B>; FreeBytes = 25L<B> }
+                  Load1 = 1.5
+                  Load5 = 2.5
+                  Load15 = 3.5
+                  ProcessRssBytes = 64L<B> }
+
+            let roundTripPath = Path.Combine(Path.GetTempPath(), "pulse-round-trip.json")
+            SnapshotCodec.save roundTripPath [ roundTrip ]
+            let loaded = SnapshotCodec.load roundTripPath |> List.head
+            File.Delete roundTripPath
+            check "record round-trip" (
+                loaded.CapturedAt = roundTrip.CapturedAt
+                && loaded.Cpu.Total = roundTrip.Cpu.Total
+                && loaded.Cpu.PerCore = roundTrip.Cpu.PerCore
+                && loaded.Topology = roundTrip.Topology
+                && loaded.Memory = roundTrip.Memory
+                && loaded.Network = roundTrip.Network
+                && loaded.Storage = roundTrip.Storage
+                && loaded.Load1 = roundTrip.Load1
+                && loaded.ProcessRssBytes = roundTrip.ProcessRssBytes
+            )
 
             controller.HandleKey(Key.D2, false) |> ignore
             check "proof view" (window.ProofView.Visibility = Visibility.Visible && window.VitalsView.Visibility = Visibility.Collapsed)

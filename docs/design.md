@@ -483,7 +483,8 @@ section requires.
 - [x] Proof view and runtime facts; `1`/`2` switches Vitals/Proof.
 - [x] `tools/bench.sh` JIT/AOT table.
 - [x] `--freeze` screenshots with a deterministic scene.
-- [ ] Record/replay JSON and pixel comparison script/CI results.
+- [x] Record/replay JSON through the controller.
+- [ ] Pixel comparison script/CI results.
 
 ### M5 — release
 

@@ -191,6 +191,17 @@ src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App \
 
 The same command works on the AOT publish output.
 
+## Record and replay
+
+```bash
+Pulse.App record --out artifacts/recording.json --seconds 10
+Pulse.App replay artifacts/recording.json
+```
+
+The recording is a versioned JSON stream of `MetricsSnapshot` values written
+with `Utf8JsonWriter`; replay feeds them through the same controller without
+sensors. This is the base for deterministic runs and future pixel comparison.
+
 ## Verify
 
 ```bash

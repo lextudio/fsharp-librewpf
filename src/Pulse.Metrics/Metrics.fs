@@ -46,6 +46,9 @@ type Snapshot =
       Load15: float
       ProcessRssBytes: int64<B> }
 
+type IMetricsSource =
+    abstract member Read: unit -> Snapshot
+
 module Format =
     let percent (value: float<pct>) =
         String.Format(CultureInfo.InvariantCulture, "{0:F0}%", float value)

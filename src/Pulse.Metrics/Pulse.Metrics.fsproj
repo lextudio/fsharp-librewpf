@@ -8,5 +8,7 @@
   <ItemGroup>
     <Compile Include="Metrics.fs" />
     <Compile Include="MacMetrics.fs" />
+    <Compile Include="Serialization.fs" />
+    <Compile Include="Sources.fs" />
   </ItemGroup>
 </Project>

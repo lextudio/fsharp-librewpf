@@ -26,9 +26,9 @@ type BenchmarkStats =
 /// Imperative glue between the sampler and the XAML shell. The render tick,
 /// not a DispatcherTimer, drives both sampling and the frame meter: changes
 /// made here are part of the frame that is about to be presented.
-type DashboardController(window: Dashboard) =
+type DashboardController(window: Dashboard, ?source: IMetricsSource) =
     let vm = DashboardVm()
-    let reader = MetricsReader()
+    let reader = defaultArg source (MetricsReader() :> IMetricsSource)
     let history = ResizeArray<float>()
     let frameHistory = ResizeArray<float>()
     let benchHistory = ResizeArray<float>()
