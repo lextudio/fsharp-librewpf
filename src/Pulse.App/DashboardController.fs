@@ -289,6 +289,39 @@ type DashboardController(window: Dashboard) =
     member _.StartupMilliseconds = if firstFrame then 0.0 else StartupClock.elapsedMilliseconds ()
     member _.RendererName = renderer
 
+    member _.Freeze() =
+        paused <- true
+        vm.PauseText <- "FROZEN"
+        window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, null)
+
+        let cpuHistory =
+            Array.init 90 (fun index ->
+                50.0 + 25.0 * Math.Sin(float index / 7.0) + 8.0 * Math.Cos(float index / 3.0))
+
+        let frameHistory =
+            Array.init 120 (fun index ->
+                5.0 + 2.0 * Math.Sin(float index / 9.0) + 1.4 * Math.Cos(float index / 4.0))
+
+        window.Trace.SetValues cpuHistory
+        window.FrameGraph.SetValues frameHistory
+        window.Gauge.SetValue 62.0
+        window.Die.SetValues([| 25.0; 40.0; 55.0; 70.0; 85.0; 45.0; 60.0; 75.0; 30.0; 50.0 |], 8)
+        window.MemoryBar.SetValues(3.2e9, 4.8e9, 9.6e9, 16.0e9)
+
+        vm.CpuText <- "62%"
+        vm.MemoryText <- "9.6 GB / 16.0 GB"
+        vm.LoadText <- "load 2.31  1.98  1.74"
+        vm.MemoryDetail <- "wired 3.2 GB  ·  compressed 4.8 GB"
+        vm.CoreText <- "8 P + 2 E"
+        vm.NetworkText <- "↓ 12.4 MB/s   ↑ 1.1 MB/s"
+        vm.StorageText <- "storage 136.6 GB free / 926.4 GB"
+        vm.FrameText <- "p50 8.1  p95 12.4  p99 16.2 ms  ·  0 dropped"
+        vm.FpsText <- "60.0 fps"
+        vm.StartupText <- "startup 41 ms"
+        vm.StatusText <- "frozen snapshot · deterministic scene"
+        vm.ProofText <- "Frozen deterministic scene\nNativeAOT check: compare JIT and AOT captures"
+        window.InvalidateVisual()
+
     member _.StartBenchmark() =
         benchHistory.Clear()
         benchmarking <- true

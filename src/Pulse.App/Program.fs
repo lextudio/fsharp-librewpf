@@ -40,7 +40,8 @@ let main argv =
 
     match argv with
     | [| "check" |] -> SelfCheck.run app window controller
-    | [| "capture"; path |] -> Capture.run app window path
+    | [| "capture"; path |] -> Capture.run app window controller path false
+    | [| "capture"; path; "--freeze" |] -> Capture.run app window controller path true
     | args when args.Length > 0 && args[0] = "bench" ->
         let seconds =
             let index = Array.IndexOf(args, "--seconds")

@@ -125,6 +125,10 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
             click window.VitalsTab
             check "vitals tab" (window.VitalsView.Visibility = Visibility.Visible && window.ProofView.Visibility = Visibility.Collapsed)
 
+            controller.Freeze()
+            check "freeze state" (controller.Vm.PauseText = "FROZEN")
+            controller.TogglePause()
+
             let beforePause = controller.Vm.PauseText
             let samplesAtPause = controller.SampleCount
             let renderTicksAtPause = controller.RenderTicks

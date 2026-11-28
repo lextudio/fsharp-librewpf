@@ -7,7 +7,10 @@ open Pulse.App.Views
 
 /// Lets the live dashboard settle for a few frames, saves its own window, and
 /// exits. Used for README screenshots and release artifacts.
-let run (app: Application) (window: Dashboard) (path: string) =
+let run (app: Application) (window: Dashboard) (controller: DashboardController) (path: string) (freeze: bool) =
+    if freeze then
+        controller.Freeze ()
+
     let activate = DispatcherTimer(Interval = TimeSpan.FromMilliseconds 700.0)
 
     activate.Tick.Add(fun _ ->

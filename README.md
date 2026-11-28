@@ -31,7 +31,7 @@ regress, `Pulse check` should say so.
 > [`docs/design.md`](docs/design.md) and
 > [`docs/fsharp-xsg-notes.md`](docs/fsharp-xsg-notes.md).
 
-![Pulse Vitals](docs/screenshots/vitals-m1.png)
+![Pulse Vitals](docs/screenshots/vitals-frozen.png)
 
 ## Branding
 
@@ -177,6 +177,19 @@ It packs the local SDK, runs the same Vitals scene in JIT and NativeAOT for
 `BENCH_SECONDS` (default 10), writes `artifacts/bench/{jit,aot}.json`, and
 prints a Markdown table. Use an active display; an occluded window reports
 startup-sized frame intervals.
+
+## Frozen capture
+
+For deterministic screenshots (and future pixel comparison), `capture` accepts a
+frozen scene where sampling, scroll, and the breathe animation are stopped and
+CPU/frame/memory values are set to a deterministic sample:
+
+```bash
+src/Pulse.App/bin/Release/net10.0-windows/osx-arm64/Pulse.App \
+  capture docs/screenshots/vitals-frozen.png --freeze
+```
+
+The same command works on the AOT publish output.
 
 ## Verify
 

@@ -482,8 +482,8 @@ section requires.
 - [x] `check`, `bench --json`, `capture`.
 - [x] Proof view and runtime facts; `1`/`2` switches Vitals/Proof.
 - [x] `tools/bench.sh` JIT/AOT table.
-- [ ] Record/replay + `--freeze` screenshots.
-- [ ] Pixel comparison script and CI results.
+- [x] `--freeze` screenshots with a deterministic scene.
+- [ ] Record/replay JSON and pixel comparison script/CI results.
 
 ### M5 — release
 
