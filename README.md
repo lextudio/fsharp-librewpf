@@ -88,6 +88,8 @@ switch views. See the design document for the full experience.
 
 ![Pulse Silicon](docs/screenshots/silicon-frozen.png)
 
+![Pulse Proof](docs/screenshots/proof-frozen.png)
+
 ## Build
 
 Requirements: macOS on Apple silicon, .NET 11 SDK at

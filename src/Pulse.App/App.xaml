@@ -1,20 +1,27 @@
 <Application x:Class="Pulse.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="clr-namespace:Pulse.UI;assembly=Pulse.UI">
+             xmlns:theme="clr-namespace:Pulse.Theme;assembly=Pulse.Tokens">
   <Application.Resources>
-    <SolidColorBrush x:Key="PulseBackground" Color="{x:Static ui:Palette.Background}" />
-    <SolidColorBrush x:Key="PulsePanel" Color="{x:Static ui:Palette.Panel}" />
-    <SolidColorBrush x:Key="PulseBorder" Color="{x:Static ui:Palette.Border}" />
-    <SolidColorBrush x:Key="PulseText" Color="{x:Static ui:Palette.Text}" />
-    <SolidColorBrush x:Key="PulseDim" Color="{x:Static ui:Palette.Dim}" />
-    <SolidColorBrush x:Key="PulseAccent" Color="{x:Static ui:Palette.Accent}" />
-
-
+    <!-- Every value here is a token. Style setters read the live colour roles through DynamicResource
+         because styles freeze the brushes they hold. -->
     <Style TargetType="{x:Type TextBlock}">
-      <Setter Property="Foreground" Value="{StaticResource PulseText}" />
-      <Setter Property="FontFamily" Value="Helvetica Neue" />
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="theme:Typography.Role" Value="Body" />
+    </Style>
+
+    <Style x:Key="Panel" TargetType="{x:Type Border}">
+      <Setter Property="Background" Value="{DynamicResource Pulse.PanelBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Pulse.Separator}" />
+      <Setter Property="BorderThickness" Value="{x:Static theme:Borders.Hairline}" />
+      <Setter Property="CornerRadius" Value="{x:Static theme:Radii.Md}" />
+      <Setter Property="Padding" Value="{x:Static theme:Spacing.All12}" />
+    </Style>
+
+    <Style x:Key="Chip" TargetType="{x:Type Border}">
+      <Setter Property="Background" Value="{DynamicResource Pulse.Raised}" />
+      <Setter Property="CornerRadius" Value="{x:Static theme:Radii.Sm}" />
+      <Setter Property="Padding" Value="{x:Static theme:Spacing.Chip}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
   </Application.Resources>
 </Application>

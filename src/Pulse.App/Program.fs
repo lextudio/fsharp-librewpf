@@ -32,6 +32,11 @@ let main argv =
 
     let mode = if argv.Length > 0 then argv[0] else ""
 
+    // The self-check must never read or write the user's settings file; the redirect has to be in
+    // place before the controller loads its settings.
+    if mode = "check" then
+        Environment.SetEnvironmentVariable("PULSE_SETTINGS", IO.Path.Combine(IO.Path.GetTempPath(), "pulse-check-settings.json"))
+
     let argValue name =
         let index = Array.IndexOf(argv, name)
 
@@ -76,6 +81,7 @@ let main argv =
         | _ -> MetricsReader() :> IMetricsSource
 
     let app = Pulse.App.App()
+    Pulse.Theme.Tokens.attach app.Resources
 
 #if PULSE_DEVFLOW
     startDevFlow app

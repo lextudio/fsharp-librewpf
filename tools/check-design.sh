@@ -20,7 +20,7 @@ trap 'rm -f "${found}"' EXIT
 xaml_files=$(git ls-files 'src/Pulse.App/*.xaml' 'src/Pulse.UI/*.xaml' | sort)
 fs_files=$(git ls-files 'src/Pulse.App/*.fs' 'src/Pulse.UI/*.fs' | grep -v -e '/SelfCheck.fs$' | sort)
 
-xaml_pattern='(FontSize|FontFamily|FontWeight|CornerRadius)="|(Margin|Padding)="-?[0-9]|="#[0-9A-Fa-f]{3,8}"|Property="(FontSize|FontFamily|FontWeight|Margin|Padding|CornerRadius)" Value="'
+xaml_pattern='(FontSize|FontFamily|FontWeight|CornerRadius)="|(Margin|Padding)="-?[0-9]|="#[0-9A-Fa-f]{3,8}"|Property="(FontSize|FontFamily|FontWeight|Margin|Padding|CornerRadius)" Value="[^{]'
 fs_pattern='Color\.From(Rgb|Argb)|FontFamily\("|FontWeights?[.( ]|Thickness\( *-?[0-9]|CornerRadius\( *-?[0-9]|FontSize *= *[0-9]|"#[0-9A-Fa-f]{3,8}"'
 
 for file in ${xaml_files}; do

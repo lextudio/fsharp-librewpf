@@ -1,5 +1,6 @@
 namespace Pulse.Theme
 
+open System.Windows
 open System.Windows.Media
 
 /// Spacing tokens (px). The only values layout code may use; see docs/design-system.md section 3.
@@ -117,10 +118,31 @@ type TokenBrushes private () =
     static member val OnAccent = make initial.OnAccent
 
 module Tokens =
+    let mutable private resources: ResourceDictionary = null
     let mutable private appearance = Appearance.Dark
     let mutable private accentIndex = 4
     let mutable private roles = Roles.resolve Appearance.Dark 4
     let private changedEvent = Event<unit>()
+
+    /// Styles and templates freeze the brushes they hold, so their colours are read through
+    /// `{DynamicResource Pulse.<Role>}` and a new brush is published here on every change.
+    let private publish (r: Roles) =
+        if not (isNull resources) then
+            let set (key: string) (color: Color) = resources[key] <- SolidColorBrush color
+            set "Pulse.WindowBackground" r.WindowBackground
+            set "Pulse.PanelBackground" r.PanelBackground
+            set "Pulse.Raised" r.Raised
+            set "Pulse.Separator" r.Separator
+            set "Pulse.Label" r.Label
+            set "Pulse.SecondaryLabel" r.SecondaryLabel
+            set "Pulse.Accent" r.Accent
+            set "Pulse.AccentText" r.AccentText
+            set "Pulse.OnAccent" r.OnAccent
+
+    /// Publishes the current roles into the application resources and keeps them current.
+    let attach (dictionary: ResourceDictionary) =
+        resources <- dictionary
+        publish roles
 
     let current () = roles
     let currentAppearance () = appearance
@@ -149,4 +171,5 @@ module Tokens =
             TokenBrushes.Accent.Color <- next.Accent
             TokenBrushes.AccentText.Color <- next.AccentText
             TokenBrushes.OnAccent.Color <- next.OnAccent
+            publish next
             changedEvent.Trigger()

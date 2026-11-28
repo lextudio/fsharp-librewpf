@@ -208,26 +208,32 @@ let run (app: Application) (window: Dashboard) (controller: DashboardController)
                 && window.ProofView.Visibility = Visibility.Collapsed
                 && window.SiliconView.Visibility = Visibility.Collapsed
             )
-            check "proof facts" (controller.Vm.ProofText.Contains("NativeAOT") && controller.Vm.ProofText.Contains("XSG"))
+            check "proof facts" (controller.Vm.ProofKeys.Contains("Native AOT") && controller.Vm.ProofValues.Contains("XSG"))
 
-            let click (element: UIElement) =
-                let args = MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
-                args.RoutedEvent <- UIElement.MouseLeftButtonUpEvent
-                element.RaiseEvent args
+            // The appearance switch applies the tokens and persists to the redirected settings file
+            // (Program points PULSE_SETTINGS at a temp file for `check`).
+            check "settings are redirected" (Settings.path().EndsWith("pulse-check-settings.json", StringComparison.Ordinal))
+            window.AppearanceSwitch.Select 2
+            check "appearance switch dark" (Tokens.currentAppearance () = Appearance.Dark && Settings.load () = Settings.AppearanceMode.Dark)
+            window.AppearanceSwitch.Select 1
+            check "appearance switch light" (Tokens.currentAppearance () = Appearance.Light && Settings.load () = Settings.AppearanceMode.Light)
+            window.AppearanceSwitch.Select 0
+            check "appearance switch auto" (Settings.load () = Settings.AppearanceMode.Auto)
+            Tokens.apply originalAppearance originalAccent
 
-            click window.SiliconTab
+            window.ViewSwitch.Select 1
             check "silicon tab" (
                 window.SiliconView.Visibility = Visibility.Visible
                 && window.VitalsView.Visibility = Visibility.Collapsed
                 && window.ProofView.Visibility = Visibility.Collapsed
             )
-            click window.ProofTab
+            window.ViewSwitch.Select 2
             check "proof tab" (
                 window.ProofView.Visibility = Visibility.Visible
                 && window.VitalsView.Visibility = Visibility.Collapsed
                 && window.SiliconView.Visibility = Visibility.Collapsed
             )
-            click window.VitalsTab
+            window.ViewSwitch.Select 0
             check "vitals tab" (
                 window.VitalsView.Visibility = Visibility.Visible
                 && window.ProofView.Visibility = Visibility.Collapsed

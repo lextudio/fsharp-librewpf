@@ -12,6 +12,7 @@ open System.Windows.Media
 open System.Windows.Media.Animation
 open Pulse.Metrics
 open Pulse.UI
+open Pulse.Theme
 open Pulse.App.Views
 
 type BenchmarkStats =
@@ -55,6 +56,20 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
         | _ -> "ManagedPortable"
 
     let badge = if RuntimeFeature.IsDynamicCodeSupported then "JIT" else "AOT"
+    let mutable appearanceMode = Settings.load ()
+    let mutable tokensLocked = false
+
+    // Follows the user's macOS appearance and accent unless the appearance is pinned. Cheap and
+    // idempotent: Tokens.apply does nothing when nothing changed.
+    let refreshTokens () =
+        if not tokensLocked then
+            let appearance =
+                match appearanceMode with
+                | Settings.AppearanceMode.Light -> Appearance.Light
+                | Settings.AppearanceMode.Dark -> Appearance.Dark
+                | _ -> SystemSettings.appearance ()
+
+            Tokens.apply appearance (SystemSettings.accentIndex ())
 
     let rebuildProof () =
         let aot =
@@ -85,10 +100,12 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
             if firstFrame then "—"
             else String.Format(CultureInfo.InvariantCulture, "{0:F0} ms", StartupClock.elapsedMilliseconds ())
 
-        vm.ProofText <-
+        vm.ProofKeys <- "Native AOT\nXAML\nTheme\nRenderer\nArchitecture\nVersion\nStartup\nWorking set\nBinary"
+
+        vm.ProofValues <-
             String.Format(
                 CultureInfo.InvariantCulture,
-                "NativeAOT     {0}\nXAML          XSG compiled, early-bound bindings\nTheme         Aero2 micro-theme (XSG)\nRenderer      {1}\nArchitecture  {2}\nVersion       {3}\nStartup       {4}\nWorking set   {5}\nBinary        {6}",
+                "{0}\nXSG compiled, early-bound bindings\nAero2 micro-theme (XSG)\n{1}\n{2}\n{3}\n{4}\n{5}\n{6}",
                 aot,
                 renderer,
                 RuntimeInformation.ProcessArchitecture,
@@ -98,8 +115,11 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
                 binary
             )
 
+        vm.ProofHero <- if RuntimeFeature.IsDynamicCodeSupported then "JIT" else "NativeAOT"
+
     let sample () =
         try
+            refreshTokens ()
             samples <- samples + 1
             let snapshot = reader.Read()
             lastSnapshot <- Some snapshot
@@ -143,7 +163,7 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
                 Console.WriteLine("sample failed: " + ex.ToString())
 
     let breathe =
-        let animation = DoubleAnimation(0.72, 1.0, Duration(TimeSpan.FromSeconds 1.4))
+        let animation = DoubleAnimation(0.6, 1.0, Duration(TimeSpan.FromSeconds 1.4))
         animation.AutoReverse <- true
         animation.RepeatBehavior <- RepeatBehavior.Forever
         animation
@@ -218,21 +238,24 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
         lastFrame <- Stopwatch.GetTimestamp()
 
         if paused then
-            window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, null)
+            window.LiveDot.BeginAnimation(UIElement.OpacityProperty, null)
         else
-            window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, breathe)
+            window.LiveDot.BeginAnimation(UIElement.OpacityProperty, breathe)
 
     let showVitals () =
+        window.ViewSwitch.SelectedIndex <- 0
         window.VitalsView.Visibility <- Visibility.Visible
         window.SiliconView.Visibility <- Visibility.Collapsed
         window.ProofView.Visibility <- Visibility.Collapsed
 
     let showSilicon () =
+        window.ViewSwitch.SelectedIndex <- 1
         window.VitalsView.Visibility <- Visibility.Collapsed
         window.SiliconView.Visibility <- Visibility.Visible
         window.ProofView.Visibility <- Visibility.Collapsed
 
     let showProof () =
+        window.ViewSwitch.SelectedIndex <- 2
         window.VitalsView.Visibility <- Visibility.Collapsed
         window.SiliconView.Visibility <- Visibility.Collapsed
         window.ProofView.Visibility <- Visibility.Visible
@@ -272,16 +295,23 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
         // A continuous animation keeps the portable compositor presenting
         // frames while the dashboard is idle. Without it the first frame can
         // remain on screen after the text/chart invalidations.
-        window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, breathe)
+        window.LiveDot.BeginAnimation(UIElement.OpacityProperty, breathe)
 
         CompositionTarget.Rendering.AddHandler onRender
         window.KeyDown.Add onKey
-        window.VitalsTab.MouseLeftButtonUp.Add(fun _ -> showVitals ())
-        window.SiliconTab.MouseLeftButtonUp.Add(fun _ -> showSilicon ())
-        window.ProofTab.MouseLeftButtonUp.Add(fun _ -> showProof ())
-        window.VitalsTab.Cursor <- Cursors.Hand
-        window.SiliconTab.Cursor <- Cursors.Hand
-        window.ProofTab.Cursor <- Cursors.Hand
+        window.ViewSwitch.SelectionChanged.Add(fun index ->
+            match index with
+            | 1 -> showSilicon ()
+            | 2 -> showProof ()
+            | _ -> showVitals ())
+
+        window.AppearanceSwitch.SelectedIndex <- Settings.appearanceIndex appearanceMode
+        window.AppearanceSwitch.SelectionChanged.Add(fun index ->
+            appearanceMode <- Settings.appearanceOfIndex index
+            Settings.save appearanceMode
+            refreshTokens ())
+
+        refreshTokens ()
         rebuildProof ()
 
         window.Closed.Add(fun _ ->
@@ -306,8 +336,11 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
 
     member _.Freeze() =
         paused <- true
+        tokensLocked <- true
+        Tokens.apply Appearance.Dark 4
+        window.AppearanceSwitch.SelectedIndex <- Settings.appearanceIndex Settings.AppearanceMode.Dark
         vm.PauseText <- "FROZEN"
-        window.PulseTitle.BeginAnimation(UIElement.OpacityProperty, null)
+        window.LiveDot.BeginAnimation(UIElement.OpacityProperty, null)
 
         let cpuHistory =
             Array.init 90 (fun index ->
@@ -344,7 +377,10 @@ type DashboardController(window: Dashboard, ?source: IMetricsSource) =
         vm.FpsText <- "60.0 fps"
         vm.StartupText <- "startup 41 ms"
         vm.StatusText <- "frozen snapshot · deterministic scene"
-        vm.ProofText <- "Frozen deterministic scene\nNativeAOT check: compare JIT and AOT captures"
+        vm.ProofKeys <- "Native AOT\nXAML\nTheme\nRenderer\nArchitecture\nVersion\nStartup\nWorking set\nBinary"
+        vm.ProofValues <- "frozen\nXSG compiled, early-bound bindings\nAero2 micro-theme (XSG)\nManagedPortable\nArm64\n1.0.0\n41 ms\n28.3 MB\n47.2 MB"
+        vm.ProofHero <- "NativeAOT"
+        vm.SiliconHero <- "62%"
         window.InvalidateVisual()
 
     member _.StartBenchmark() =

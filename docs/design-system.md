@@ -1,6 +1,6 @@
 # Pulse design system
 
-Status: **v2 approved; step 0 spikes a and b done (results below), c folds into step 1.**
+Status: **v2 approved; steps 0–5 done (the shell, views and charts run on the tokens; the literal baseline is empty).**
 
 v1 invented its own scale. v2 is derived from Apple's macOS conventions
 (Human Interface Guidelines: Typography, Color, Layout; Mario Guzman's Mac
@@ -296,7 +296,9 @@ failing on any contrast gate. `gen-tokens.py --check` (no Swift needed) runs in
 
 ## 8. Implementation and enforcement
 
-1. **One token home.** `Pulse.Theme/Tokens.fs`: type styles, spacing, radii, and
+1. **One token home.** `Pulse.Tokens` (its own assembly: the XAML source generator compiles
+   generated code before an assembly's own sources, so XAML can only name types from referenced
+   assemblies): `Tokens.fs`: type styles, spacing, radii, and
    two role→colour tables (Light, Dark) per accent, plus `Tokens.Current` and
    `TokensChanged`. `Themes/Aero2.NormalColor.xaml` exposes the brushes and the
    six `TextBlock` styles, as `DynamicResource` (primary path) or as unfrozen
@@ -340,12 +342,12 @@ failing on any contrast gate. `gen-tokens.py --check` (no Swift needed) runs in
    `tools/check-design.sh` (colour gates plus a literal ratchet with
    `tools/design-baseline.txt`), and `check` assertions in JIT and NativeAOT.
    Theme text styles come with the shell in step 2.
-2. **Shell:** toolbar row, segmented control, chips, appearance control, bottom
+2. **Shell (done):** toolbar row, segmented control, chips, appearance control, bottom
    bar, panel template.
-3. **Vitals** on the grid with the new panel anatomy.
-4. **Charts:** `PulseLine`, `RadialGauge`, `SiliconDie`, `MemoryStrata`,
+3. **Vitals (done)** on the grid with the new panel anatomy.
+4. **Charts (done):** `PulseLine`, `RadialGauge`, `SiliconDie`, `MemoryStrata`,
    `CoreHeatmap` to tokens, load ramp, accent tints.
-5. **Silicon** and **Proof** views.
+5. **Silicon** and **Proof** views (done).
 6. **Re-baseline** Light/Dark screenshots and parity; update README.
 
 ## 10. Decisions (closed) and tracked gaps

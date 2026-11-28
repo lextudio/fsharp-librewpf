@@ -1,0 +1,103 @@
+namespace Pulse.UI
+
+open System
+open System.Windows
+open System.Windows.Input
+open System.Windows.Media
+open Pulse.Theme
+
+/// A macOS-style segmented control: a raised track, the selected segment filled with the accent
+/// and labelled with OnAccent, the others in SecondaryLabel. Labels are set as "A|B|C".
+type SegmentedControl() as this =
+    inherit TokenElement()
+
+    let selectionChanged = Event<int>()
+    let mutable labels: string[] = Array.empty<string>
+    let mutable selected = 0
+    let mutable renders = 0
+
+    do
+        this.Cursor <- Cursors.Hand
+        this.Focusable <- false
+
+    let segmentWidths (pixelsPerDip: float) =
+        let roles = Tokens.current ()
+
+        labels
+        |> Array.map (fun label -> (Ink.text label TextStyles.Subhead roles.Label pixelsPerDip).Width + 2.0 * Space.S12)
+
+    /// Raised when the user picks a segment.
+    [<CLIEvent>]
+    member _.SelectionChanged = selectionChanged.Publish
+
+    member _.RenderCount = renders
+
+    member this.Labels
+        with get () = String.Join("|", labels)
+        and set (value: string) =
+            labels <- if String.IsNullOrEmpty value then Array.empty<string> else value.Split '|'
+            this.InvalidateMeasure()
+            this.InvalidateVisual()
+
+    member this.SelectedIndex
+        with get () = selected
+        and set (value: int) =
+            let next = max 0 (min (max 0 (labels.Length - 1)) value)
+
+            if next <> selected then
+                selected <- next
+                this.InvalidateVisual()
+
+    /// Selects a segment as a user click would, raising SelectionChanged.
+    member this.Select(index: int) =
+        if index >= 0 && index < labels.Length && index <> selected then
+            selected <- index
+            this.InvalidateVisual()
+            selectionChanged.Trigger index
+
+    override this.MeasureOverride(_: Size) =
+        let pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip
+        Size(Array.sum (segmentWidths pixelsPerDip), Sizes.Control)
+
+    override this.OnRender(dc: DrawingContext) =
+        renders <- renders + 1
+        let width = this.ActualWidth
+        let height = this.ActualHeight
+
+        if width > 0.0 && height > 0.0 && labels.Length > 0 then
+            let roles = Tokens.current ()
+            let pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip
+            let widths = segmentWidths pixelsPerDip
+            dc.DrawRoundedRectangle(Ink.brush roles.Raised, null, Rect(0.0, 0.0, width, height), Radius.Sm, Radius.Sm)
+            let mutable left = 0.0
+
+            for index in 0 .. labels.Length - 1 do
+                let segment = Rect(left, 0.0, widths[index], height)
+                let isSelected = index = selected
+
+                if isSelected then
+                    dc.DrawRoundedRectangle(Ink.brush roles.Accent, null, segment, Radius.Sm, Radius.Sm)
+
+                let text =
+                    Ink.text labels[index] TextStyles.Subhead (if isSelected then roles.OnAccent else roles.SecondaryLabel) pixelsPerDip
+
+                dc.DrawText(text, Point(segment.X + (segment.Width - text.Width) / 2.0, segment.Y + (segment.Height - text.Height) / 2.0))
+                left <- left + widths[index]
+
+    override this.OnMouseLeftButtonUp(e: MouseButtonEventArgs) =
+        let pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip
+        let x = e.GetPosition(this).X
+        let widths = segmentWidths pixelsPerDip
+        let mutable left = 0.0
+        let mutable hit = -1
+
+        for index in 0 .. widths.Length - 1 do
+            if hit < 0 && x >= left && x < left + widths[index] then
+                hit <- index
+
+            left <- left + widths[index]
+
+        if hit >= 0 then
+            this.Select hit
+
+        base.OnMouseLeftButtonUp e

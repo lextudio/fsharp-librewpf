@@ -3,37 +3,12 @@ namespace Pulse.UI
 open System
 open System.Windows
 open System.Windows.Media
-
-module private MemoryPalette =
-    let track =
-        let brush = SolidColorBrush(Color.FromRgb(20uy, 29uy, 48uy))
-        brush.Freeze()
-        brush
-
-    let wired =
-        let brush = SolidColorBrush(Color.FromRgb(0xFBuy, 0xBFuy, 0x24uy))
-        brush.Freeze()
-        brush
-
-    let compressed =
-        let brush = SolidColorBrush(Color.FromRgb(0xA7uy, 0x8Buy, 0xFAuy))
-        brush.Freeze()
-        brush
-
-    let other =
-        let brush = SolidColorBrush(Color.FromRgb(0x22uy, 0xD3uy, 0xEEuy))
-        brush.Freeze()
-        brush
-
-    let free =
-        let brush = SolidColorBrush(Color.FromRgb(0x1Cuy, 0x2Buy, 0x45uy))
-        brush.Freeze()
-        brush
+open Pulse.Theme
 
 /// A compact stacked bar for memory classes. The labels live in XAML; this
 /// control is only the proportion bar.
 type MemoryStrata() as this =
-    inherit FrameworkElement()
+    inherit TokenElement()
 
     let mutable wired = 0.0
     let mutable compressed = 0.0
@@ -67,9 +42,13 @@ type MemoryStrata() as this =
         let height = this.ActualHeight
 
         if width > 0.0 && height > 0.0 then
+            let roles = Tokens.current ()
             let radius = height / 2.0
             let track = Rect(0.0, 0.0, width, height)
-            dc.DrawRoundedRectangle(MemoryPalette.track, null, track, radius, radius)
+            dc.DrawRoundedRectangle(Ink.brush roles.Raised, null, track, radius, radius)
+
+            // Four tints of the accent over the panel: wired is the strongest, free the faintest.
+            let tint (amount: float) = Ink.brush (Ink.blend roles.Accent roles.PanelBackground amount)
 
             if total > 0.0 then
                 let scale = width / total
@@ -87,8 +66,8 @@ type MemoryStrata() as this =
                         dc.DrawRectangle(brush, null, Rect(left, 0.0, segmentWidth, height))
                         left <- left + segmentWidth
 
-                segment MemoryPalette.wired wiredWidth
-                segment MemoryPalette.compressed compressedWidth
-                segment MemoryPalette.other usedWidth
-                segment MemoryPalette.free (width - left)
+                segment (tint 1.0) wiredWidth
+                segment (tint Ink.Alpha.A70) compressedWidth
+                segment (tint Ink.Alpha.A45) usedWidth
+                segment (tint Ink.Alpha.A25) (width - left)
                 dc.Pop()

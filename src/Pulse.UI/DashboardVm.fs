@@ -23,7 +23,10 @@ type DashboardVm() =
     let mutable networkText = "network —"
     let mutable storageText = "storage —"
     let mutable pauseText = "LIVE"
-    let mutable proofText = "Runtime facts are collected after the first frame."
+    let mutable proofKeys = ""
+    let mutable proofValues = "Runtime facts are collected after the first frame."
+    let mutable proofHero = "—"
+    let mutable siliconHero = "—"
     let mutable siliconText = "— cores"
 
     member this.CpuText
@@ -131,12 +134,33 @@ type DashboardVm() =
                 pauseText <- value
                 this.OnPropertyChanged "PauseText"
 
-    member this.ProofText
-        with get () = proofText
+    member this.ProofKeys
+        with get () = proofKeys
         and set value =
-            if not (String.Equals(proofText, value, StringComparison.Ordinal)) then
-                proofText <- value
-                this.OnPropertyChanged "ProofText"
+            if not (String.Equals(proofKeys, value, StringComparison.Ordinal)) then
+                proofKeys <- value
+                this.OnPropertyChanged "ProofKeys"
+
+    member this.ProofValues
+        with get () = proofValues
+        and set value =
+            if not (String.Equals(proofValues, value, StringComparison.Ordinal)) then
+                proofValues <- value
+                this.OnPropertyChanged "ProofValues"
+
+    member this.ProofHero
+        with get () = proofHero
+        and set value =
+            if not (String.Equals(proofHero, value, StringComparison.Ordinal)) then
+                proofHero <- value
+                this.OnPropertyChanged "ProofHero"
+
+    member this.SiliconHero
+        with get () = siliconHero
+        and set value =
+            if not (String.Equals(siliconHero, value, StringComparison.Ordinal)) then
+                siliconHero <- value
+                this.OnPropertyChanged "SiliconHero"
 
     member this.Apply(snapshot: Snapshot) =
         let memory = snapshot.Memory
@@ -162,6 +186,7 @@ type DashboardVm() =
                 )
             else
                 String.Format(CultureInfo.InvariantCulture, "{0} cores", snapshot.Cpu.PerCore.Length)
+        this.SiliconHero <- Format.percent snapshot.Cpu.Total
         this.SiliconText <-
             String.Format(
                 CultureInfo.InvariantCulture,

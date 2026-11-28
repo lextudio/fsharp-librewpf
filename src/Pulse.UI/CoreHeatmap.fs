@@ -5,12 +5,13 @@ open System.Collections.Generic
 open System.Globalization
 open System.Windows
 open System.Windows.Media
+open Pulse.Theme
 
 /// Per-core load over the last 60 seconds. Each row is one core, each column a
 /// one-second sample; the newest sample is on the right. No template and no
 /// binding path: the controller pushes arrays once per second.
 type CoreHeatmap() as this =
-    inherit FrameworkElement()
+    inherit TokenElement()
 
     let capacity = 60
     let history = List<float[]>()
@@ -58,8 +59,9 @@ type CoreHeatmap() as this =
         let height = this.ActualHeight
 
         if width > 40.0 && height > 20.0 then
-            let gutter = 26.0
-            let plot = Rect(gutter, 2.0, max 1.0 (width - gutter - 4.0), max 1.0 (height - 6.0))
+            let roles = Tokens.current ()
+            let gutter = 2.0 * Space.S12 + Space.S4
+            let plot = Rect(gutter, 2.0, max 1.0 (width - gutter - Space.S4), max 1.0 (height - Space.S6))
 
             let rows =
                 history
@@ -83,20 +85,11 @@ type CoreHeatmap() as this =
                         else
                             "E" + string (row - performance)
 
-                    let label =
-                        FormattedText(
-                            name,
-                            CultureInfo.InvariantCulture,
-                            FlowDirection.LeftToRight,
-                            SiliconPalette.typeface,
-                            8.0,
-                            SiliconPalette.label,
-                            pixelsPerDip
-                        )
+                    let label = Ink.text name TextStyles.Caption roles.SecondaryLabel pixelsPerDip
 
                     dc.DrawText(
                         label,
-                        Point(2.0, plot.Top + float row * cellHeight + max 0.0 ((cellHeight - label.Height) / 2.0))
+                        Point(Space.S4, plot.Top + float row * cellHeight + max 0.0 ((cellHeight - label.Height) / 2.0))
                     )
 
                     for column in 0 .. history.Count - 1 do
@@ -113,12 +106,7 @@ type CoreHeatmap() as this =
                             )
 
                         let brush =
-                            if row < values.Length then
-                                let color = SiliconPalette.loadColor values[row]
-                                let value = SolidColorBrush(color)
-                                value.Freeze()
-                                value :> Brush
-                            else
-                                SiliconPalette.empty
+                            if row < values.Length then Ink.brush (Ink.ramp roles values[row])
+                            else Ink.brush roles.Raised
 
                         dc.DrawRectangle(brush, null, cell)

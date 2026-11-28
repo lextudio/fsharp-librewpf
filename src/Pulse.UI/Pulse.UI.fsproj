@@ -10,9 +10,10 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Pulse.Metrics/Pulse.Metrics.fsproj" />
+    <ProjectReference Include="../Pulse.Tokens/Pulse.Tokens.fsproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Palette.fs" />
+    <Compile Include="TokenElement.fs" />
     <Compile Include="ObservableObject.fs" />
     <Compile Include="DashboardVm.fs" />
     <Compile Include="PulseLine.fs" />
@@ -20,5 +21,6 @@
     <Compile Include="SiliconDie.fs" />
     <Compile Include="CoreHeatmap.fs" />
     <Compile Include="MemoryStrata.fs" />
+    <Compile Include="SegmentedControl.fs" />
   </ItemGroup>
 </Project>

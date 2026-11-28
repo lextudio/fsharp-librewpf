@@ -28,10 +28,12 @@
 
   <ItemGroup>
     <ProjectReference Include="../Pulse.UI/Pulse.UI.fsproj" />
+    <ProjectReference Include="../Pulse.Tokens/Pulse.Tokens.fsproj" />
     <ProjectReference Include="../Pulse.Theme/Pulse.Theme.fsproj" />
     <ProjectReference Include="../Pulse.Metrics/Pulse.Metrics.fsproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Settings.fs" />
     <Compile Include="StartupClock.fs" />
     <Compile Include="DashboardController.fs" />
     <Compile Include="MacWindowCapture.fs" />

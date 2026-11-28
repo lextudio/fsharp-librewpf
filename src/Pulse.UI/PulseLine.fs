@@ -5,74 +5,12 @@ open System.Globalization
 open System.Windows
 open System.Windows.Input
 open System.Windows.Media
-
-module private LinePalette =
-    let accentColor = Color.FromRgb(0x22uy, 0xD3uy, 0xEEuy)
-
-    let accent =
-        let brush = SolidColorBrush accentColor
-        brush.Freeze()
-        brush
-
-    let grid =
-        let brush = SolidColorBrush(Color.FromArgb(0x24uy, 0x6Cuy, 0x83uy, 0x9Euy))
-        brush.Freeze()
-        brush
-
-    let gridPen =
-        let pen = Pen(grid, 1.0)
-        pen.Freeze()
-        pen
-
-    let accentPen =
-        let pen = Pen(accent, 1.6)
-        pen.StartLineCap <- PenLineCap.Round
-        pen.EndLineCap <- PenLineCap.Round
-        pen.Freeze()
-        pen
-
-    let glowPen =
-        let brush = SolidColorBrush(Color.FromArgb(0x38uy, 0x22uy, 0xD3uy, 0xEEuy))
-        let pen = Pen(brush, 6.0)
-        pen.StartLineCap <- PenLineCap.Round
-        pen.EndLineCap <- PenLineCap.Round
-        pen.Freeze()
-        pen
-
-    let thresholdPen =
-        let brush = SolidColorBrush(Color.FromArgb(0x88uy, 0xFBuy, 0xBFuy, 0x24uy))
-        let pen = Pen(brush, 1.0)
-        pen.DashStyle <- DashStyles.Dash
-        pen.Freeze()
-        pen
-
-    let hoverPen =
-        let brush = SolidColorBrush(Color.FromArgb(0x66uy, 0xE6uy, 0xF1uy, 0xFFuy))
-        let pen = Pen(brush, 1.0)
-        pen.DashStyle <- DashStyles.Dot
-        pen.Freeze()
-        pen
-
-    let hoverBackground =
-        let brush = SolidColorBrush(Color.FromArgb(0xE6uy, 0x0Duy, 0x14uy, 0x24uy))
-        brush.Freeze()
-        brush
-
-    let typeface =
-        Typeface(FontFamily("Menlo"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal)
-
-    let fill =
-        let stops = GradientStopCollection()
-        stops.Add(GradientStop(Color.FromArgb(0x66uy, 0x22uy, 0xD3uy, 0xEEuy), 0.0))
-        stops.Add(GradientStop(Color.FromArgb(0x00uy, 0x22uy, 0xD3uy, 0xEEuy), 1.0))
-        let brush = LinearGradientBrush(stops, Point(0.5, 0.0), Point(0.5, 1.0))
-        brush.Freeze()
-        brush
+open Pulse.Theme
 
 /// A deliberately small custom-drawn line/area chart. It has no template and
 /// no XAML-derived state: the controller calls SetValues once per sample.
 type PulseLine() as this =
-    inherit FrameworkElement()
+    inherit TokenElement()
 
     let mutable values: float[] = Array.empty<float>
     let mutable maximum = 100.0
@@ -81,7 +19,7 @@ type PulseLine() as this =
     let mutable unit = "%"
     let mutable decimals = 0
     let mutable hover: float option = None
-    let mutable hoverLabel: (string * FormattedText) option = None
+    let mutable hoverLabel: (string * Color * FormattedText) option = None
     let mutable renders = 0
 
     do
@@ -138,11 +76,13 @@ type PulseLine() as this =
         let height = this.ActualHeight
 
         if width > 0.0 && height > 0.0 then
+            let roles = Tokens.current ()
+            let gridPen = Ink.pen roles.Separator 1.0
             dc.PushClip(RectangleGeometry(Rect(0.0, 0.0, width, height)))
 
             for index in 1 .. 3 do
                 let y = height * float index / 4.0
-                dc.DrawLine(LinePalette.gridPen, Point(0.0, y), Point(width, y))
+                dc.DrawLine(gridPen, Point(0.0, y), Point(width, y))
 
             if values.Length >= 2 then
                 let top = 10.0
@@ -181,15 +121,15 @@ type PulseLine() as this =
 
                 if not (Double.IsNaN threshold) then
                     let thresholdY = bottom - max 0.0 (min maximum threshold) / maximum * plotHeight
-                    dc.DrawLine(LinePalette.thresholdPen, Point(0.0, thresholdY), Point(width, thresholdY))
+                    dc.DrawLine(Ink.pen roles.Warn 1.0, Point(0.0, thresholdY), Point(width, thresholdY))
 
-                dc.DrawGeometry(LinePalette.fill, null, area)
-                dc.DrawGeometry(null, LinePalette.glowPen, line)
-                dc.DrawGeometry(null, LinePalette.accentPen, line)
+                dc.DrawGeometry(Ink.fade roles.Accent, null, area)
+                dc.DrawGeometry(null, Ink.pen (Ink.withAlpha roles.Accent Ink.Alpha.A25) 6.0, line)
+                dc.DrawGeometry(null, Ink.pen roles.Accent 1.6, line)
 
                 let lastY = yAt last
                 let lastX = max 3.0 (min (width - 3.0) (xAt last))
-                dc.DrawEllipse(LinePalette.accent, null, Point(lastX, lastY), 3.0, 3.0)
+                dc.DrawEllipse(Ink.brush roles.Accent, null, Point(lastX, lastY), 3.0, 3.0)
 
                 match hover with
                 | Some mouseX ->
@@ -200,8 +140,8 @@ type PulseLine() as this =
                     let x = xAt index
                     let y = yAt index
 
-                    dc.DrawLine(LinePalette.hoverPen, Point(x, 0.0), Point(x, height))
-                    dc.DrawEllipse(LinePalette.accent, null, Point(x, y), 3.0, 3.0)
+                    dc.DrawLine(Ink.pen roles.SecondaryLabel 1.0, Point(x, 0.0), Point(x, height))
+                    dc.DrawEllipse(Ink.brush roles.Accent, null, Point(x, y), 3.0, 3.0)
 
                     let pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip
 
@@ -210,29 +150,19 @@ type PulseLine() as this =
 
                     let text =
                         match hoverLabel with
-                        | Some (cached, text) when cached = label -> text
+                        | Some (cached, color, text) when cached = label && color = roles.Label -> text
                         | _ ->
-                            let text =
-                                FormattedText(
-                                    label,
-                                    CultureInfo.InvariantCulture,
-                                    FlowDirection.LeftToRight,
-                                    LinePalette.typeface,
-                                    10.0,
-                                    LinePalette.accent,
-                                    pixelsPerDip
-                                )
-
-                            hoverLabel <- Some(label, text)
+                            let text = Ink.text label TextStyles.Caption roles.Label pixelsPerDip
+                            hoverLabel <- Some(label, roles.Label, text)
                             text
 
-                    let boxWidth = text.Width + 10.0
-                    let boxHeight = text.Height + 4.0
+                    let boxWidth = text.Width + 2.0 * Space.S8
+                    let boxHeight = text.Height + 2.0 * Space.S4
                     let boxX = max 0.0 (min (width - boxWidth) (x + 6.0))
                     let boxY = max 0.0 (min (height - boxHeight) (y - boxHeight - 6.0))
 
-                    dc.DrawRoundedRectangle(LinePalette.hoverBackground, null, Rect(boxX, boxY, boxWidth, boxHeight), 3.0, 3.0)
-                    dc.DrawText(text, Point(boxX + 5.0, boxY + 2.0))
+                    dc.DrawRoundedRectangle(Ink.brush roles.Raised, Ink.pen roles.Separator 1.0, Rect(boxX, boxY, boxWidth, boxHeight), Radius.Sm, Radius.Sm)
+                    dc.DrawText(text, Point(boxX + Space.S8, boxY + Space.S4))
                 | None -> ()
 
             dc.Pop()

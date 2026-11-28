@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Pulse.UI;assembly=Pulse.UI"
+        xmlns:theme="clr-namespace:Pulse.Theme;assembly=Pulse.Tokens"
         x:DataType="ui:DashboardVm"
         Title="Pulse"
         Width="1360"
@@ -9,331 +10,269 @@
         MinWidth="1080"
         MinHeight="720"
         WindowStartupLocation="CenterScreen">
-  <Grid Margin="24">
+  <Grid>
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
+      <RowDefinition Height="{x:Static theme:Sizes.Toolbar}" />
       <RowDefinition Height="*" />
-      <RowDefinition Height="Auto" />
+      <RowDefinition Height="{x:Static theme:Sizes.StatusBar}" />
     </Grid.RowDefinitions>
 
-    <Grid Grid.Row="0" Margin="0,0,0,20">
+    <!-- Toolbar: view switch centred, state and appearance at the trailing edge. -->
+    <Grid x:Name="Toolbar" Grid.Row="0" Margin="{x:Static theme:Spacing.Toolbar}">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
-      <StackPanel Grid.Column="0" Orientation="Horizontal">
-        <TextBlock x:Name="PulseTitle"
-                   Text="PULSE"
-                   FontSize="26"
-                   FontWeight="Bold"
-                   Foreground="{StaticResource PulseAccent}" />
-        <TextBlock Margin="14,7,0,0"
-                   Text="SYSTEM VITALS"
-                   FontSize="12"
-                   Foreground="{StaticResource PulseDim}" />
-      </StackPanel>
+      <ui:SegmentedControl x:Name="ViewSwitch"
+                           Grid.Column="1"
+                           VerticalAlignment="Center"
+                           Labels="Vitals|Silicon|Proof" />
 
-      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-        <TextBlock x:Name="VitalsTab"
-                   Text="1 VITALS"
-                   Background="Transparent"
-                   Padding="4,2"
-                   Margin="0,0,8,0"
-                   FontFamily="Menlo"
-                   FontSize="10"
-                   Foreground="{StaticResource PulseDim}" />
-        <TextBlock x:Name="SiliconTab"
-                   Text="2 SILICON"
-                   Background="Transparent"
-                   Padding="4,2"
-                   Margin="0,0,8,0"
-                   FontFamily="Menlo"
-                   FontSize="10"
-                   Foreground="{StaticResource PulseDim}" />
-        <TextBlock x:Name="ProofTab"
-                   Text="3 PROOF"
-                   Background="Transparent"
-                   Padding="4,2"
-                   Margin="0,0,14,0"
-                   FontFamily="Menlo"
-                   FontSize="10"
-                   Foreground="{StaticResource PulseDim}" />
-        <Border Margin="0,0,12,0"
-                Padding="8,3"
-                Background="{StaticResource PulsePanel}"
-                BorderBrush="{StaticResource PulseBorder}"
-                BorderThickness="1"
-                CornerRadius="3">
-          <TextBlock x:Name="BadgeValue"
-                     Text="{Binding RuntimeBadge}"
-                     FontFamily="Menlo"
-                     FontSize="11"
-                     Foreground="{StaticResource PulseAccent}" />
+      <StackPanel Grid.Column="2"
+                  Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Center">
+        <Border Style="{StaticResource Chip}" Margin="{x:Static theme:Spacing.Right8}">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="LiveDot"
+                     Width="{x:Static theme:Sizes.Dot}"
+                     Height="{x:Static theme:Sizes.Dot}"
+                     Fill="{x:Static theme:TokenBrushes.Accent}"
+                     Margin="{x:Static theme:Spacing.Right8}" />
+            <TextBlock x:Name="PauseValue" theme:Typography.Role="Caption" Text="{Binding PauseText}" />
+          </StackPanel>
         </Border>
-        <TextBlock Text="{Binding PauseText}"
-                   Margin="0,0,12,0"
-                   FontFamily="Menlo"
-                   FontSize="11"
-                   Foreground="{StaticResource PulseDim}" />
+        <Border Style="{StaticResource Chip}" Margin="{x:Static theme:Spacing.Right8}">
+          <TextBlock x:Name="BadgeValue" theme:Typography.Role="Caption" Text="{Binding RuntimeBadge}" />
+        </Border>
         <TextBlock x:Name="FpsValue"
-                   Text="{Binding FpsText}"
-                   FontFamily="Menlo"
-                   FontSize="12"
-                   Foreground="{StaticResource PulseDim}" />
+                   theme:Typography.Role="Caption"
+                   VerticalAlignment="Center"
+                   Margin="{x:Static theme:Spacing.Right12}"
+                   Text="{Binding FpsText}" />
+        <ui:SegmentedControl x:Name="AppearanceSwitch"
+                             VerticalAlignment="Center"
+                             Labels="Auto|Light|Dark" />
       </StackPanel>
     </Grid>
 
-    <Grid x:Name="VitalsView" Grid.Row="1">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="1.15*" />
-        <RowDefinition Height="0.85*" />
-      </Grid.RowDefinitions>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="1.05*" />
-        <ColumnDefinition Width="2*" />
-        <ColumnDefinition Width="1.15*" />
-      </Grid.ColumnDefinitions>
+    <Grid Grid.Row="1" Margin="{x:Static theme:Spacing.Content}">
+      <!-- Vitals: 3 + 6 + 3 columns, 3 : 2 rows, 12 gutters. -->
+      <Grid x:Name="VitalsView">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="3*" />
+          <RowDefinition Height="{x:Static theme:Sizes.Gutter}" />
+          <RowDefinition Height="2*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3*" />
+          <ColumnDefinition Width="{x:Static theme:Sizes.Gutter}" />
+          <ColumnDefinition Width="6*" />
+          <ColumnDefinition Width="{x:Static theme:Sizes.Gutter}" />
+          <ColumnDefinition Width="3*" />
+        </Grid.ColumnDefinitions>
 
-      <Border Grid.Row="0" Grid.Column="0"
-              Margin="0,0,12,12"
-              Padding="16"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <StackPanel>
-          <TextBlock Text="CPU" FontSize="11" Foreground="{StaticResource PulseDim}" />
-          <Grid Height="180" Margin="0,4,0,0">
-            <ui:RadialGauge x:Name="Gauge" />
-            <TextBlock x:Name="CpuValue"
-                       Text="{Binding CpuText}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       FontFamily="Menlo"
-                       FontSize="38"
-                       Foreground="{StaticResource PulseAccent}" />
+        <Border Style="{StaticResource Panel}" Grid.Row="0" Grid.Column="0">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="CPU" />
+            <Grid Grid.Row="1" Margin="{x:Static theme:Spacing.Top8}">
+              <ui:RadialGauge x:Name="Gauge" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <TextBlock x:Name="CpuValue"
+                         theme:Typography.Role="Hero"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         Text="{Binding CpuText}" />
+            </Grid>
+            <TextBlock Grid.Row="2"
+                       theme:Typography.Role="Subhead"
+                       Margin="{x:Static theme:Spacing.Top4}"
+                       Text="{Binding LoadText}" />
           </Grid>
-          <TextBlock Text="{Binding LoadText}"
-                     FontFamily="Menlo"
-                     FontSize="11"
-                     Foreground="{StaticResource PulseDim}" />
-        </StackPanel>
-      </Border>
+        </Border>
 
-      <Border Grid.Row="0" Grid.Column="1"
-              Margin="0,0,12,12"
-              Padding="16"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <Grid>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-          </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Text="CPU HISTORY" FontSize="11" Foreground="{StaticResource PulseDim}" />
-          <ui:PulseLine x:Name="Trace" Grid.Row="1" Height="220" Margin="0,12,0,0" Unit="%" Decimals="0" />
-        </Grid>
-      </Border>
+        <Border Style="{StaticResource Panel}" Grid.Row="0" Grid.Column="2">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="CPU history" />
+            <ui:PulseLine x:Name="Trace" Grid.Row="1" Margin="{x:Static theme:Spacing.Top8}" Unit="%" Decimals="0" />
+          </Grid>
+        </Border>
 
-      <Border Grid.Row="0" Grid.Column="2"
-              Margin="0,0,0,12"
-              Padding="16"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <StackPanel>
-          <TextBlock Text="MEMORY" FontSize="11" Foreground="{StaticResource PulseDim}" />
-          <TextBlock x:Name="MemoryValue"
-                     Text="{Binding MemoryText}"
-                     Margin="0,8,0,0"
-                     FontFamily="Menlo"
-                     FontSize="22"
-                     Foreground="{StaticResource PulseText}" />
-          <ui:MemoryStrata x:Name="MemoryBar" Height="14" Margin="0,10,0,0" />
-          <TextBlock Text="{Binding MemoryDetail}"
-                     Margin="0,8,0,0"
-                     FontFamily="Menlo"
-                     FontSize="10"
-                     Foreground="{StaticResource PulseDim}" />
-          <TextBlock Text="{Binding CoreText}"
-                     Margin="0,18,0,0"
-                     FontFamily="Menlo"
-                     FontSize="11"
-                     Foreground="{StaticResource PulseDim}" />
-        </StackPanel>
-      </Border>
+        <Border Style="{StaticResource Panel}" Grid.Row="0" Grid.Column="4">
+          <StackPanel>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="Memory" />
+            <TextBlock x:Name="MemoryValue"
+                       theme:Typography.Role="Metric"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       Text="{Binding MemoryText}" />
+            <ui:MemoryStrata x:Name="MemoryBar" Margin="{x:Static theme:Spacing.Top8}" />
+            <TextBlock theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       Text="{Binding MemoryDetail}" />
+            <TextBlock theme:Typography.Role="Subhead"
+                       Margin="{x:Static theme:Spacing.Top12}"
+                       Text="{Binding CoreText}" />
+          </StackPanel>
+        </Border>
 
-      <Border Grid.Row="1" Grid.Column="0"
-              Margin="0,0,12,0"
-              Padding="16"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <Grid>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-          </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Text="SILICON" FontSize="11" Foreground="{StaticResource PulseDim}" />
-          <ui:SiliconDie x:Name="Die" Grid.Row="1" Height="180" Margin="0,8,0,0" />
-        </Grid>
-      </Border>
+        <Border Style="{StaticResource Panel}" Grid.Row="2" Grid.Column="0">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="Silicon" />
+            <ui:SiliconDie x:Name="Die" Grid.Row="1" Margin="{x:Static theme:Spacing.Top8}" />
+          </Grid>
+        </Border>
 
-      <Border Grid.Row="1" Grid.Column="1"
-              Margin="0,0,12,0"
-              Padding="16"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <Grid>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-          </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0" Text="FRAME TIME" FontSize="11" Foreground="{StaticResource PulseDim}" />
-          <ui:PulseLine x:Name="FrameGraph"
-                        Grid.Row="1"
-                        Height="120"
-                        Maximum="34"
-                        Threshold="16.7"
-                        Unit=" ms"
-                        Decimals="1"
-                        Margin="0,10,0,0" />
-          <TextBlock x:Name="FrameValue"
-                     Grid.Row="2"
-                     Text="{Binding FrameText}"
-                     FontFamily="Menlo"
-                     FontSize="10"
-                     Foreground="{StaticResource PulseDim}" />
-        </Grid>
-      </Border>
+        <Border Style="{StaticResource Panel}" Grid.Row="2" Grid.Column="2">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="Frame time" />
+            <ui:PulseLine x:Name="FrameGraph"
+                          Grid.Row="1"
+                          Margin="{x:Static theme:Spacing.Top8}"
+                          Maximum="34"
+                          Threshold="16.7"
+                          Unit=" ms"
+                          Decimals="1" />
+            <TextBlock x:Name="FrameValue"
+                       Grid.Row="2"
+                       theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       Text="{Binding FrameText}" />
+          </Grid>
+        </Border>
 
-      <Border Grid.Row="1" Grid.Column="2"
-              Padding="16"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <StackPanel>
-          <TextBlock Text="RUNTIME" FontSize="11" Foreground="{StaticResource PulseDim}" />
-          <TextBlock Text="{Binding RuntimeText}"
-                     Margin="0,8,0,0"
-                     TextWrapping="Wrap"
-                     FontFamily="Menlo"
-                     FontSize="10"
-                     Foreground="{StaticResource PulseText}" />
-          <TextBlock Text="{Binding StartupText}"
-                     Margin="0,10,0,0"
-                     FontFamily="Menlo"
-                     FontSize="10"
-                     Foreground="{StaticResource PulseDim}" />
-          <TextBlock Text="{Binding NetworkText}"
-                     Margin="0,18,0,0"
-                     FontFamily="Menlo"
-                     FontSize="10"
-                     Foreground="{StaticResource PulseDim}" />
-          <TextBlock Text="{Binding StorageText}"
-                     Margin="0,6,0,0"
-                     FontFamily="Menlo"
-                     FontSize="10"
-                     Foreground="{StaticResource PulseDim}" />
-        </StackPanel>
-      </Border>
-    </Grid>
+        <Border Style="{StaticResource Panel}" Grid.Row="2" Grid.Column="4">
+          <StackPanel>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="Runtime" />
+            <TextBlock theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       TextWrapping="Wrap"
+                       Text="{Binding RuntimeText}" />
+            <TextBlock theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       Text="{Binding StartupText}" />
+            <TextBlock theme:Typography.Role="Subhead"
+                       Margin="{x:Static theme:Spacing.Top12}"
+                       Text="{Binding NetworkText}" />
+            <TextBlock theme:Typography.Role="Subhead"
+                       Margin="{x:Static theme:Spacing.Top6}"
+                       Text="{Binding StorageText}" />
+          </StackPanel>
+        </Border>
+      </Grid>
 
-    <Grid x:Name="SiliconView" Grid.Row="1" Visibility="Collapsed">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="1.05*" />
-        <ColumnDefinition Width="1.45*" />
-      </Grid.ColumnDefinitions>
+      <!-- Silicon: die 5 + heatmap 7. -->
+      <Grid x:Name="SiliconView" Visibility="Collapsed">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="5*" />
+          <ColumnDefinition Width="{x:Static theme:Sizes.Gutter}" />
+          <ColumnDefinition Width="7*" />
+        </Grid.ColumnDefinitions>
 
-      <Border Grid.Column="0"
-              Margin="0,0,12,0"
-              Padding="20"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <Grid>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-          </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0"
-                     Text="SILICON / PER-CORE DIE"
-                     FontSize="11"
-                     Foreground="{StaticResource PulseDim}" />
-          <ui:SiliconDie x:Name="SiliconLargeDie" Grid.Row="1" Margin="0,12,0,0" />
-        </Grid>
-      </Border>
+        <Border Style="{StaticResource Panel}" Grid.Column="0">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="Per-core die" />
+            <TextBlock x:Name="SiliconHeroValue"
+                       Grid.Row="1"
+                       theme:Typography.Role="Hero"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       Text="{Binding SiliconHero}" />
+            <ui:SiliconDie x:Name="SiliconLargeDie" Grid.Row="2" Margin="{x:Static theme:Spacing.Top12}" />
+          </Grid>
+        </Border>
 
-      <Border Grid.Column="1"
-              Padding="20"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <Grid>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-          </Grid.RowDefinitions>
-          <TextBlock Grid.Row="0"
-                     Text="CORE HISTORY / 60 SECONDS"
-                     FontSize="11"
-                     Foreground="{StaticResource PulseDim}" />
-          <ui:CoreHeatmap x:Name="Heatmap" Grid.Row="1" Margin="0,12,0,0" />
-          <TextBlock x:Name="SiliconValue"
-                     Grid.Row="2"
-                     Text="{Binding SiliconText}"
-                     Margin="0,12,0,0"
-                     FontFamily="Menlo"
-                     FontSize="11"
-                     Foreground="{StaticResource PulseDim}" />
-        </Grid>
-      </Border>
-    </Grid>
+        <Border Style="{StaticResource Panel}" Grid.Column="2">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="Core history, 60 seconds" />
+            <ui:CoreHeatmap x:Name="Heatmap" Grid.Row="1" Margin="{x:Static theme:Spacing.Top8}" />
+            <TextBlock x:Name="SiliconValue"
+                       Grid.Row="2"
+                       theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       Text="{Binding SiliconText}" />
+          </Grid>
+        </Border>
+      </Grid>
 
-    <Grid x:Name="ProofView" Grid.Row="1" Visibility="Collapsed">
-      <Border Padding="24"
-              Background="{StaticResource PulsePanel}"
-              BorderBrush="{StaticResource PulseBorder}"
-              BorderThickness="1"
-              CornerRadius="6">
-        <StackPanel>
-          <TextBlock Text="PROOF / RUNTIME FACTS"
-                     FontSize="11"
-                     Foreground="{StaticResource PulseDim}" />
-          <TextBlock Text="{Binding ProofText}"
-                     Margin="0,20,0,0"
-                     FontFamily="Menlo"
-                     FontSize="13"
-                     LineHeight="24"
-                     Foreground="{StaticResource PulseText}" />
-          <TextBlock Text="Press 1 for Vitals, 2 for Silicon, 3 for Proof, Space to pause."
-                     Margin="0,26,0,0"
-                     FontFamily="Menlo"
-                     FontSize="10"
-                     Foreground="{StaticResource PulseDim}" />
-        </StackPanel>
-      </Border>
+      <!-- Proof: facts 8 + shortcuts 4. -->
+      <Grid x:Name="ProofView" Visibility="Collapsed">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="8*" />
+          <ColumnDefinition Width="{x:Static theme:Sizes.Gutter}" />
+          <ColumnDefinition Width="4*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Panel}" Grid.Column="0">
+          <StackPanel>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="Runtime facts" />
+            <TextBlock x:Name="ProofHeroValue"
+                       theme:Typography.Role="Hero"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       Text="{Binding ProofHero}" />
+            <Grid Margin="{x:Static theme:Spacing.Top12}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{x:Static theme:Sizes.KeyColumn}" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock theme:Typography.Role="Subhead" LineHeight="{x:Static theme:Sizes.TableRow}" Text="{Binding ProofKeys}" />
+              <TextBlock Grid.Column="1" theme:Typography.Role="Body" LineHeight="{x:Static theme:Sizes.TableRow}" Text="{Binding ProofValues}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Panel}" Grid.Column="2">
+          <StackPanel>
+            <TextBlock theme:Typography.Role="PanelTitle" Text="Shortcuts" />
+            <TextBlock theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top8}"
+                       Text="1  Vitals" />
+            <TextBlock theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top6}"
+                       Text="2  Silicon" />
+            <TextBlock theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top6}"
+                       Text="3  Proof" />
+            <TextBlock theme:Typography.Role="Caption"
+                       Margin="{x:Static theme:Spacing.Top6}"
+                       Text="Space  Pause or resume" />
+          </StackPanel>
+        </Border>
+      </Grid>
     </Grid>
 
     <TextBlock x:Name="StatusValue"
                Grid.Row="2"
-               Margin="0,18,0,0"
-               Text="{Binding StatusText}"
-               FontFamily="Menlo"
-               FontSize="11"
-               Foreground="{StaticResource PulseDim}" />
+               theme:Typography.Role="Caption"
+               VerticalAlignment="Center"
+               Margin="{x:Static theme:Spacing.StatusBar}"
+               Text="{Binding StatusText}" />
   </Grid>
 </Window>

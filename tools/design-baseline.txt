@@ -1,7 +1,0 @@
-src/Pulse.App/App.xaml
-src/Pulse.App/Views/Dashboard.xaml
-src/Pulse.UI/MemoryStrata.fs
-src/Pulse.UI/Palette.fs
-src/Pulse.UI/PulseLine.fs
-src/Pulse.UI/RadialGauge.fs
-src/Pulse.UI/SiliconDie.fs

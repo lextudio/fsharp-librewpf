@@ -1,0 +1,22 @@
+<Project Sdk="LibreWPF.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <UseWPF>true</UseWPF>
+    <ProGpuWpfUseWpfMarkup>false</ProGpuWpfUseWpfMarkup>
+    <ImportFrameworkWinFXTargets>true</ImportFrameworkWinFXTargets>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <!-- The design tokens and the helpers built on them. They live in their own assembly because the
+       XAML source generator compiles generated code before an assembly's own sources, so XAML (the
+       theme, the app) can only name types from referenced assemblies. -->
+  <ItemGroup>
+    <Compile Include="Tokens.Generated.fs" />
+    <Compile Include="Tokens.fs" />
+    <Compile Include="SystemSettings.fs" />
+    <Compile Include="Ink.fs" />
+    <Compile Include="Layout.fs" />
+    <Compile Include="Typography.fs" />
+  </ItemGroup>
+</Project>

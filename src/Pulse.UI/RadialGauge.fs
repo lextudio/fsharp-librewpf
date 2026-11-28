@@ -3,54 +3,12 @@ namespace Pulse.UI
 open System
 open System.Windows
 open System.Windows.Media
-
-module private GaugePalette =
-    let track =
-        let brush = SolidColorBrush(Color.FromArgb(0x30uy, 0x6Cuy, 0x83uy, 0x9Euy))
-        brush.Freeze()
-        brush
-
-    let active =
-        let brush = SolidColorBrush(Palette.Accent)
-        brush.Freeze()
-        brush
-
-    let hot =
-        let brush = SolidColorBrush(Color.FromRgb(0xA3uy, 0xE6uy, 0x35uy))
-        brush.Freeze()
-        brush
-
-    let ring =
-        let brush = SolidColorBrush(Color.FromArgb(0x20uy, 0xE6uy, 0xF1uy, 0xFFuy))
-        let pen = Pen(brush, 1.0)
-        pen.Freeze()
-        pen
-
-    let trackPen =
-        let pen = Pen(track, 3.0)
-        pen.StartLineCap <- PenLineCap.Round
-        pen.EndLineCap <- PenLineCap.Round
-        pen.Freeze()
-        pen
-
-    let activePen =
-        let pen = Pen(active, 3.0)
-        pen.StartLineCap <- PenLineCap.Round
-        pen.EndLineCap <- PenLineCap.Round
-        pen.Freeze()
-        pen
-
-    let hotPen =
-        let pen = Pen(hot, 3.0)
-        pen.StartLineCap <- PenLineCap.Round
-        pen.EndLineCap <- PenLineCap.Round
-        pen.Freeze()
-        pen
+open Pulse.Theme
 
 /// A segmented 270-degree gauge. The value is read once per second; the
 /// control redraws only when it changes.
 type RadialGauge() as this =
-    inherit FrameworkElement()
+    inherit TokenElement()
 
     let mutable value = 0.0
     let mutable ticks = 48
@@ -95,7 +53,8 @@ type RadialGauge() as this =
             let sweep = 270.0
             let activeTicks = int (Math.Round(value / 100.0 * float ticks))
 
-            dc.DrawEllipse(null, GaugePalette.ring, center, outer + 4.0, outer + 4.0)
+            let roles = Tokens.current ()
+            dc.DrawEllipse(null, Ink.pen roles.Separator 1.0, center, outer + Space.S4, outer + Space.S4)
 
             for index in 0 .. ticks - 1 do
                 let angle = start + sweep * float index / float (ticks - 1)
@@ -108,9 +67,10 @@ type RadialGauge() as this =
 
                 let pen =
                     if index < activeTicks then
-                        if index = activeTicks - 1 then GaugePalette.hotPen
-                        else GaugePalette.activePen
+                        // The arc is the load ramp; its leading tick is drawn in the label colour.
+                        if index = activeTicks - 1 then Ink.pen roles.Label 3.0
+                        else Ink.pen (Ink.ramp roles (100.0 * float index / float (ticks - 1))) 3.0
                     else
-                        GaugePalette.trackPen
+                        Ink.pen roles.Separator 3.0
 
                 dc.DrawLine(pen, from, toPoint)
