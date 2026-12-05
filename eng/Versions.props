@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
     <!-- Keep equal to the LibreWPF.Sdk entry in global.json. -->
-    <LibreWpfVersion>0.1.0-preview.69.70.1</LibreWpfVersion>
+    <LibreWpfVersion>0.1.0-preview.69.90.1</LibreWpfVersion>
   </PropertyGroup>
 </Project>
