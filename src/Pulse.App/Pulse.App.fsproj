@@ -41,6 +41,7 @@
     <Compile Include="SelfCheck.fs" />
     <Compile Include="Record.fs" />
     <Compile Include="Replay.fs" />
+    <Compile Include="MacShell.fs" />
     <Compile Include="Bench.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>

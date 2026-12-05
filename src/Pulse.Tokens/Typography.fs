@@ -42,6 +42,7 @@ type Typography private () =
             block.FontSize <- style.Size
             block.LineHeight <- style.LineHeight
             block.Foreground <- brush role
+            if role = TextRole.PanelTitle then block.FontWeight <- FontWeights.SemiBold
         | _ -> ()
 
     static let roleProperty =

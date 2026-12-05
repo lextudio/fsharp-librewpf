@@ -88,6 +88,7 @@ let main argv =
 #endif
 
     let window = Dashboard()
+    MacShell.apply window
     let controller = DashboardController(window, source)
 
     match argv with
